@@ -170,7 +170,7 @@
           </div>
         </div>
 
-        <!-- Card 2 & 3: Paired KPI Cards -->
+        <!-- Card 2 & 3: Paired KPI Cards (Dynamic by Company or Selected Department) -->
         <div class="grid grid-cols-2 gap-4">
           
           <!-- Left KPI Card: Certified Employees -->
@@ -178,7 +178,7 @@
             <div class="w-11 h-11 rounded-2xl bg-forth-50 text-forth-600 flex items-center justify-center text-lg mb-3 shadow-inner border border-forth-100 group-hover:scale-105 transition">
               <i class="fa-solid fa-user-check"></i>
             </div>
-            <span class="text-xs font-medium text-slate-500">พนักงานรับรองแล้ว</span>
+            <span id="kpi-approved-label" class="text-xs font-medium text-slate-500">พนักงานรับรองแล้ว</span>
             <div class="mt-1 flex items-baseline justify-center space-x-1">
               <span id="kpi-approved-count" class="text-2xl xl:text-3xl font-heading font-bold text-emerald-600">0</span>
               <span class="text-xs font-bold text-emerald-600">คน</span>
@@ -188,7 +188,7 @@
             </div>
           </div>
 
-          <!-- Right KPI Card: Legal / Company Target (Dynamic from Google Sheet Target_Percentage) -->
+          <!-- Right KPI Card: Legal / Company Target -->
           <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 border border-white shadow-bento flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-forth-200 transition">
             <div class="w-11 h-11 rounded-2xl bg-sky-50 text-forth-cyan flex items-center justify-center text-lg mb-3 shadow-inner border border-sky-100 group-hover:scale-105 transition">
               <i class="fa-solid fa-bullseye"></i>
@@ -209,8 +209,8 @@
         <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 border border-white shadow-bento space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-heading font-bold text-sm text-forth-900">สถิติการเข้ารับการฝึกอบรมรายเดือน</h3>
-              <p class="text-[11px] text-slate-400">จำนวนผู้เข้าอบรมสะสมแยกตามเดือน</p>
+              <h3 id="trend-chart-title" class="font-heading font-bold text-sm text-forth-900">สถิติการเข้ารับการฝึกอบรมรายเดือน</h3>
+              <p id="trend-chart-subtitle" class="text-[11px] text-slate-400">จำนวนผู้เข้าอบรมสะสมแยกตามเดือน</p>
             </div>
             <div class="flex items-center space-x-1.5">
               <span class="px-2.5 py-1 rounded-full bg-forth-50 text-forth-700 font-heading font-bold text-[11px] border border-forth-100">
@@ -289,7 +289,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-forth-600 mr-2"></span>
                 กราฟเปรียบเทียบจำนวนผู้เข้าอบรมและผู้ผ่านการรับรองรายแผนก
               </h3>
-              <p class="text-[11px] text-slate-500 ml-4">คลิกที่แท่งกราฟของแผนกเพื่อกรองดูรายชื่อในตารางด้านล่าง</p>
+              <p class="text-[11px] text-slate-500 ml-4">คลิกที่แท่งกราฟของแผนกเพื่อดูตัวเลข KPI และรายชื่อของแผนกนั้น</p>
             </div>
             <div class="flex items-center space-x-3 text-[11px] font-heading">
               <span class="inline-flex items-center text-slate-600">
@@ -471,7 +471,7 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbz3zDqwVNOkZkFbOynwXO6LxS8-uvyQ_YZEhWkDYs371q5ONd1f4PYvq0SzWBNye4n2/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbysZhLhLNMb5Yd1FxmCnch7clHQBRqpFzUOdTJgh5xbgqmQ0L3hkDdDPKtLNqOchO8W/exec";
 
     let rawData = { employees: [], courses: [], logs: [], companyTarget: [] };
     let filteredData = [];
@@ -508,7 +508,6 @@
       return null;
     }
 
-    // ค้นหาข้อมูลจากชีต Company_Target แบบอัตโนมัติไม่ว่า API จะส่งคีย์ชื่อใดมา
     function extractTargetConfig(data) {
       if (!data || typeof data !== 'object') return null;
 
@@ -532,7 +531,6 @@
 
       if (!targetRows || targetRows.length === 0) return null;
 
-      // เลือกแถวที่มีข้อมูลล่าสุด (รองรับกรณีเพิ่มแถวปีถัดไปในอนาคต)
       const validRows = targetRows.filter(r => r && Object.values(r).some(v => v !== '' && v !== null && v !== undefined));
       const row = validRows.length > 0 ? validRows[validRows.length - 1] : targetRows[0];
 
@@ -564,8 +562,8 @@
         rawData = data;
         processDataMaps();
         populateFilterOptions();
-        updateKPIs();
-        renderCharts();
+        updateDashboardByDept();
+        renderDepartmentComparisonChart();
         applyFilters();
 
         if (statusText) {
@@ -628,19 +626,22 @@
       return false;
     }
 
-    function updateKPIs() {
-      const logCount = (rawData.logs || []).length;
-      const courseCount = (rawData.courses || []).length;
+    // อัปเดตการ์ด KPI ฝั่งซ้ายและกราฟรายเดือนตามแผนกที่เลือก (หรือภาพรวมทั้งบริษัท)
+    function updateDashboardByDept() {
+      const selectedDept = document.getElementById('filter-dept') ? document.getElementById('filter-dept').value : '';
+      const allLogs = rawData.logs || [];
+      const allEmps = rawData.employees || [];
+      const allCourses = rawData.courses || [];
 
-      let totalCompanyEmployees = 0;
       let targetYear = 2027;
-      let targetPercentage = 50; // ใช้ 50% เฉพาะกรณีช่องในชีตว่างเปล่าเท่านั้น
-      let finalTargetCount = 0;
+      let targetPercentage = 50;
+      let companyTotalEmployees = 0;
+      let companyMandatoryTarget = 0;
 
       const targetConfig = extractTargetConfig(rawData);
 
       if (targetConfig) {
-        totalCompanyEmployees = parseCleanNumber(
+        companyTotalEmployees = parseCleanNumber(
           targetConfig['total_employees'] ?? targetConfig['total_employee'],
           0
         );
@@ -649,7 +650,6 @@
           targetYear = targetConfig['target_year'];
         }
 
-        // ดึงค่าจากคอลัมน์ target_percentage โดยตรง
         let rawPct = targetConfig['target_percentage'];
         if (rawPct === undefined || rawPct === '') {
           const pctKey = Object.keys(targetConfig).find(k => k.includes('percent'));
@@ -659,7 +659,6 @@
         if (rawPct !== undefined && rawPct !== null && String(rawPct).trim() !== '') {
           let parsedPct = parseCleanNumber(rawPct, NaN);
           if (!isNaN(parsedPct)) {
-            // รองรับกรณี Google Sheet ฟอร์แมตเซลล์เป็น % แล้วส่งค่าทศนิยมมา เช่น 0.8 -> 80
             if (parsedPct > 0 && parsedPct <= 1) {
               parsedPct = Math.round(parsedPct * 10000) / 100;
             }
@@ -667,68 +666,113 @@
           }
         }
 
-        finalTargetCount = parseCleanNumber(
+        companyMandatoryTarget = parseCleanNumber(
           targetConfig['mandatory_target_count'] ?? targetConfig['target_count'],
           0
         );
       }
 
-      if (totalCompanyEmployees <= 0) totalCompanyEmployees = 1183;
-      if (finalTargetCount <= 0) {
-        finalTargetCount = Math.ceil(totalCompanyEmployees * (targetPercentage / 100));
-      }
-
-      const approvedEmpSet = new Set();
-      (rawData.logs || []).forEach(l => {
-        if (isLogApproved(l) && l.Employee_ID) {
-          approvedEmpSet.add(String(l.Employee_ID).trim());
-        }
-      });
-
-      const approvedCount = approvedEmpSet.size;
-      const passPct = totalCompanyEmployees > 0 ? ((approvedCount / totalCompanyEmployees) * 100).toFixed(1) : '0.0';
+      if (companyTotalEmployees <= 0) companyTotalEmployees = 1183;
 
       const thYear = parseInt(targetYear) + 543;
       document.getElementById('header-fiscal-year').innerText = `${targetYear} (พ.ศ. ${thYear})`;
 
+      let scopeTotalEmployees = 0;
+      let scopeLogs = [];
+      let scopeTargetCount = 0;
+
+      if (!selectedDept) {
+        // ภาพรวมทั้งบริษัท
+        scopeTotalEmployees = companyTotalEmployees;
+        scopeLogs = allLogs;
+        scopeTargetCount = companyMandatoryTarget > 0
+          ? companyMandatoryTarget
+          : Math.ceil(scopeTotalEmployees * (targetPercentage / 100));
+
+        document.getElementById('kpi-approved-label').innerText = 'พนักงานรับรองแล้ว';
+        document.getElementById('trend-chart-title').innerText = 'สถิติการเข้ารับการฝึกอบรมรายเดือน';
+        document.getElementById('trend-chart-subtitle').innerText = 'จำนวนผู้เข้าอบรมสะสมแยกตามเดือน (ทั้งบริษัท)';
+      } else {
+        // เฉพาะแผนกที่เลือก
+        const deptEmps = allEmps.filter(e => String(e.Department || '').trim() === selectedDept);
+        scopeTotalEmployees = deptEmps.length;
+        scopeLogs = allLogs.filter(l => {
+          const emp = empMap[String(l.Employee_ID).trim()] || {};
+          return String(emp.Department || '').trim() === selectedDept;
+        });
+
+        // กรณีในแท็บ Employees มีรายชื่อน้อยกว่าผู้เข้าอบรมใน Logs ให้ใช้ค่าที่มากกว่าเป็นฐานคำนวณ
+        const uniqueEmpInLogs = new Set(scopeLogs.map(l => String(l.Employee_ID || '').trim()).filter(Boolean));
+        if (uniqueEmpInLogs.size > scopeTotalEmployees) {
+          scopeTotalEmployees = uniqueEmpInLogs.size;
+        }
+
+        scopeTargetCount = Math.ceil(scopeTotalEmployees * (targetPercentage / 100));
+
+        document.getElementById('kpi-approved-label').innerText = `รับรองแล้ว (${selectedDept})`;
+        document.getElementById('trend-chart-title').innerText = `สถิติฝึกอบรมรายเดือน (${selectedDept})`;
+        document.getElementById('trend-chart-subtitle').innerText = `จำนวนผู้เข้าอบรมสะสมเฉพาะแผนก ${selectedDept}`;
+      }
+
+      const approvedEmpSet = new Set();
+      const activeCourseSet = new Set();
+
+      scopeLogs.forEach(l => {
+        if (isLogApproved(l) && l.Employee_ID) {
+          approvedEmpSet.add(String(l.Employee_ID).trim());
+        }
+        if (l.Course_ID) {
+          activeCourseSet.add(String(l.Course_ID).trim());
+        }
+      });
+
+      const approvedCount = approvedEmpSet.size;
+      const passPct = scopeTotalEmployees > 0
+        ? ((approvedCount / scopeTotalEmployees) * 100).toFixed(1)
+        : '0.0';
+
       document.getElementById('kpi-approved-count').innerText = approvedCount.toLocaleString();
       document.getElementById('kpi-approved-pct').innerText = `${passPct}%`;
-      document.getElementById('kpi-total-company').innerText = totalCompanyEmployees.toLocaleString();
+      document.getElementById('kpi-total-company').innerText = scopeTotalEmployees.toLocaleString();
 
       document.getElementById('kpi-target-pct-badge').innerText = `≥ ${targetPercentage}%`;
-      document.getElementById('kpi-target-count').innerText = finalTargetCount.toLocaleString();
+      document.getElementById('kpi-target-count').innerText = scopeTargetCount.toLocaleString();
 
       const targetStatus = document.getElementById('kpi-target-status');
-      if (approvedCount >= finalTargetCount) {
+      if (approvedCount >= scopeTargetCount) {
         targetStatus.innerText = "ผ่านเป้าหมายแล้ว";
         targetStatus.parentElement.className = "mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
       } else {
-        const remaining = finalTargetCount - approvedCount;
+        const remaining = scopeTargetCount - approvedCount;
         targetStatus.innerText = `คงเหลือ ${remaining.toLocaleString()} คน`;
         targetStatus.parentElement.className = "mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70";
       }
 
-      document.getElementById('trend-total-logs').innerText = logCount.toLocaleString();
-      document.getElementById('trend-total-courses').innerText = courseCount.toLocaleString();
+      document.getElementById('trend-total-logs').innerText = scopeLogs.length.toLocaleString();
+      document.getElementById('trend-total-courses').innerText = (!selectedDept ? allCourses.length : activeCourseSet.size).toLocaleString();
 
-      document.getElementById('badge-certs').innerText = approvedCount;
-      document.getElementById('badge-employees').innerText = (rawData.employees || []).length;
+      // อัปเดตป้ายตัวเลขบนแถบเมนูด้านบนให้สอดคล้องกับภาพรวมทั้งบริษัท
+      const totalCompanyApproved = new Set();
+      allLogs.forEach(l => {
+        if (isLogApproved(l) && l.Employee_ID) totalCompanyApproved.add(String(l.Employee_ID).trim());
+      });
+      document.getElementById('badge-certs').innerText = totalCompanyApproved.size;
+      document.getElementById('badge-employees').innerText = allEmps.length;
+
+      // วาดกราฟแนวโน้มรายเดือนตามข้อมูลของขอบเขตที่เลือก
+      renderMonthlyTrendChart(scopeLogs);
     }
 
-    function renderCharts() {
-      renderMonthlyTrendChart();
-      renderDepartmentComparisonChart();
-    }
-
-    function renderMonthlyTrendChart() {
+    function renderMonthlyTrendChart(logsSource) {
       const ctx = document.getElementById('monthlyTrendChart');
       if (!ctx) return;
 
+      const logsToUse = Array.isArray(logsSource) ? logsSource : (rawData.logs || []);
       const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'มี.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
       const monthCounts = new Array(12).fill(0);
       let hasValidDates = false;
 
-      (rawData.logs || []).forEach(log => {
+      logsToUse.forEach(log => {
         const d = safeParseDate(log.Start_Date);
         if (d) {
           monthCounts[d.getMonth()]++;
@@ -741,7 +785,7 @@
 
       if (!hasValidDates) {
         labels = ['ไตรมาส 1', 'ไตรมาส 2', 'ไตรมาส 3', 'ไตรมาส 4'];
-        values = [0, 0, 0, (rawData.logs || []).length];
+        values = [0, 0, 0, logsToUse.length];
       }
 
       if (monthlyChartInstance) {
@@ -805,6 +849,7 @@
       const ctx = document.getElementById('deptComparisonChart');
       if (!ctx) return;
 
+      const selectedDept = document.getElementById('filter-dept') ? document.getElementById('filter-dept').value : '';
       const deptStats = {};
 
       (rawData.employees || []).forEach(emp => {
@@ -832,6 +877,10 @@
       const trainedData = deptLabels.map(d => deptStats[d].totalLogs);
       const approvedData = deptLabels.map(d => deptStats[d].approvedSet.size);
 
+      // เน้นสีแท่งกราฟของแผนกที่กำลังเลือกอยู่ให้โดดเด่น
+      const trainedColors = deptLabels.map(d => (!selectedDept || d === selectedDept) ? '#3898ec' : 'rgba(56, 152, 236, 0.25)');
+      const approvedColors = deptLabels.map(d => (!selectedDept || d === selectedDept) ? '#003366' : 'rgba(0, 51, 102, 0.25)');
+
       if (deptChartInstance) {
         deptChartInstance.destroy();
       }
@@ -844,7 +893,7 @@
             {
               label: 'ผู้เข้าอบรมทั้งหมด (รายการ)',
               data: deptLabels.length > 0 ? trainedData : [0],
-              backgroundColor: '#3898ec',
+              backgroundColor: trainedColors,
               hoverBackgroundColor: '#0077cc',
               borderRadius: 6,
               barPercentage: 0.7,
@@ -853,7 +902,7 @@
             {
               label: 'ผ่านการรับรองแล้ว (คน)',
               data: deptLabels.length > 0 ? approvedData : [0],
-              backgroundColor: '#003366',
+              backgroundColor: approvedColors,
               hoverBackgroundColor: '#002244',
               borderRadius: 6,
               barPercentage: 0.7,
@@ -871,7 +920,7 @@
               const deptSelect = document.getElementById('filter-dept');
               if (deptSelect && clickedDept && clickedDept !== 'ไม่ระบุแผนก') {
                 deptSelect.value = (deptSelect.value === clickedDept) ? '' : clickedDept;
-                applyFilters();
+                handleGlobalDeptChange();
               }
             }
           },
@@ -902,6 +951,7 @@
     }
 
     function populateFilterOptions() {
+      const currentDept = document.getElementById('filter-dept') ? document.getElementById('filter-dept').value : '';
       const depts = new Set();
       const positions = new Set();
 
@@ -913,7 +963,7 @@
       const deptSelect = document.getElementById('filter-dept');
       deptSelect.innerHTML = '<option value="">ดูภาพรวมทั้งบริษัท</option>';
       Array.from(depts).sort().forEach(d => {
-        deptSelect.innerHTML += `<option value="${d}">แผนก: ${d}</option>`;
+        deptSelect.innerHTML += `<option value="${d}" ${d === currentDept ? 'selected' : ''}>แผนก: ${d}</option>`;
       });
 
       const posSelect = document.getElementById('filter-position');
@@ -931,6 +981,8 @@
     }
 
     function handleGlobalDeptChange() {
+      updateDashboardByDept();
+      renderDepartmentComparisonChart();
       applyFilters();
     }
 
