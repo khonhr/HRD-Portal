@@ -1,160 +1,1883 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="h-full">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบจัดการตารางยื่นขอรับรองหลักสูตร กรมพัฒนาฝีมือแรงงาน</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="FORTH EMS HRD Smart Command Portal - ระบบบริหารจัดการฝึกอบรมและยื่นรับรองหลักสูตรกรมพัฒนาฝีมือแรงงาน บมจ. ฟอร์ท อีเอ็มเอส">
+  <title>FORTH EMS | HRD Smart Command Portal</title>
+  
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            forth: {
+              50: '#eef6fc',
+              100: '#d9ebf8',
+              200: '#b8d9f2',
+              400: '#3898ec',
+              500: '#0077cc',
+              600: '#005ba3',
+              700: '#00447c',
+              800: '#003366',
+              900: '#002244',
+              cyan: '#00aeef'
+            }
+          },
+          boxShadow: {
+            'bento': '0 4px 20px -2px rgba(0, 51, 102, 0.06), 0 1px 3px -1px rgba(0, 51, 102, 0.04)',
+            'pill': '0 4px 14px 0 rgba(0, 59, 115, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
   <style>
-    body { font-family: 'Sarabun', sans-serif; background-color: #f8fafc; }
+    /* Forth EMS Electronics Circuit (PCB) Corporate Background */
+    body.forth-ems-bg {
+      background-color: #eaf0f7;
+      background-image: 
+        radial-gradient(circle at 12% 18%, rgba(0, 174, 239, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(0, 59, 115, 0.08) 0%, transparent 42%),
+        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300447c' stroke-opacity='0.055' stroke-width='1.2'%3E%3Cpath d='M0 20h30l10 10h25'/%3E%3Cpath d='M120 95H85l-12-12H45'/%3E%3Cpath d='M25 120V85l12-12V48'/%3E%3Cpath d='M95 0v28L82 41v22'/%3E%3Ccircle cx='65' cy='30' r='2.5' fill='%230077cc' fill-opacity='0.12'/%3E%3Ccircle cx='45' cy='83' r='2.5' fill='%230077cc' fill-opacity='0.12'/%3E%3Ccircle cx='37' cy='48' r='2.5' fill='%2300aeef' fill-opacity='0.15'/%3E%3Ccircle cx='82' cy='63' r='2.5' fill='%2300aeef' fill-opacity='0.15'/%3E%3Crect x='56' y='54' width='12' height='12' rx='2' stroke-opacity='0.07'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="min-h-screen font-sans text-slate-800 antialiased forth-ems-bg flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-sky-900 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <h1 class="text-xl md:text-2xl font-bold">ระบบจัดการตารางยื่นหลักสูตร กรมพัฒนาฝีมือแรงงาน</h1>
-        <p class="text-sky-200 text-sm mt-1">คำนวณวันครบกำหนดยื่นล่วงหน้า 1 เดือนอัตโนมัติ พร้อมตรวจสอบวันหยุดบริษัท</p>
+  <!-- TOP COMMAND NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-forth-100/80 px-4 lg:px-7 py-3 shadow-sm" role="banner">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Identity: FORTH EMS -->
+      <div class="flex items-center space-x-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-forth-900 via-forth-700 to-forth-500 flex items-center justify-center text-white shadow-md border border-forth-400/30 relative overflow-hidden shrink-0">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#00aeef_1px,transparent_1px)] [background-size:6px_6px]"></div>
+          <div class="text-center leading-none z-10">
+            <span class="font-heading font-extrabold text-sm tracking-tight block">FEMS</span>
+            <span class="text-[8px] font-semibold text-forth-cyan tracking-widest block mt-0.5">EMS</span>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="font-heading font-bold text-lg text-forth-900 tracking-tight leading-none">HRD Smart Command</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-heading font-semibold bg-forth-50 text-forth-600 border border-forth-200 rounded-full">Enterprise Portal</span>
+          </div>
+          <p class="text-[11px] font-heading font-semibold text-forth-600 tracking-wider uppercase mt-1">FORTH EMS PUBLIC COMPANY LIMITED</p>
+        </div>
       </div>
-      <button onclick="openModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 w-fit">
-        <span class="text-lg">+</span> เพิ่มรอบหลักสูตรยื่นอบรม
-      </button>
+
+      <!-- Center Navigation Pills -->
+      <nav aria-label="เมนูหลักระบบ HRD" class="flex items-center bg-slate-100/90 p-1.5 rounded-full border border-slate-200/80 shadow-inner overflow-x-auto max-w-full">
+        <button onclick="switchTab('logs')" id="nav-logs" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-semibold transition-all bg-forth-800 text-white shadow-sm whitespace-nowrap flex items-center space-x-1.5">
+          <i class="fa-solid fa-chart-pie text-[11px]"></i>
+          <span>แดชบอร์ด & ประวัติอบรม</span>
+        </button>
+
+        <button onclick="switchTab('certs')" id="nav-certs" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-medium transition-all text-slate-600 hover:text-forth-800 whitespace-nowrap flex items-center space-x-1.5">
+          <i class="fa-solid fa-award text-[11px] text-amber-500"></i>
+          <span>ผู้ผ่านการรับรอง</span>
+          <span id="badge-certs" class="bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
+        </button>
+
+        <button onclick="switchTab('employees')" id="nav-employees" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-medium transition-all text-slate-600 hover:text-forth-800 whitespace-nowrap flex items-center space-x-1.5">
+          <i class="fa-solid fa-users text-[11px] text-forth-500"></i>
+          <span>ข้อมูลรายบุคคล</span>
+          <span id="badge-employees" class="bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded-full text-[10px] font-bold">0</span>
+        </button>
+
+        <button onclick="switchTab('dsd-plan')" id="nav-dsd-plan" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-medium transition-all text-slate-600 hover:text-forth-800 whitespace-nowrap flex items-center space-x-1.5">
+          <i class="fa-solid fa-calendar-plus text-[11px] text-emerald-600"></i>
+          <span>แผนยื่นหลักสูตร (ปี 70)</span>
+          <span id="badge-dsd-plan" class="bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full text-[10px] font-bold">15</span>
+        </button>
+      </nav>
+
+      <!-- Right Action Pills -->
+      <div class="flex items-center bg-white px-2 py-1.5 rounded-full border border-slate-200/90 shadow-pill space-x-1">
+        <button onclick="switchTab('calendar')" id="nav-calendar" class="px-3 py-1.5 rounded-full text-xs font-heading font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition flex items-center space-x-1.5" title="ติดตามกำหนดยื่นรับรองภายใน 60 วันหลังอบรม">
+          <i class="fa-solid fa-calendar-check text-rose-500"></i>
+          <span>ยื่นรับรอง 60 วัน</span>
+          <span id="badge-urgent-60" class="bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-full text-[10px] font-bold">60 วัน</span>
+        </button>
+
+        <div class="h-4 w-[1px] bg-slate-200"></div>
+
+        <button onclick="loadData()" title="ดึงค่าล่าสุดจาก Google Sheet ทันที" class="px-3 py-1.5 rounded-full text-xs font-heading font-medium text-forth-700 hover:bg-forth-50 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-arrows-rotate text-forth-500" id="refresh-icon"></i>
+          <span class="hidden sm:inline">รีเฟรช</span>
+        </button>
+
+        <button onclick="exportCurrentCSV()" title="ดาวน์โหลดไฟล์ CSV ของหน้าปัจจุบัน" class="px-3 py-1.5 rounded-full text-xs font-heading font-medium text-emerald-700 hover:bg-emerald-50 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-file-excel text-emerald-600"></i>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+      </div>
+
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6" role="main">
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="summaryCards"></div>
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: BENTO GRID DASHBOARD (ข้อมูลจริงจาก Google Sheets ปี 69 - 70) -->
+    <!-- ===================================================================== -->
+    <div id="bento-dashboard-view" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- LEFT COLUMN (4 Cols) -->
+      <div class="lg:col-span-4 space-y-5">
+        
+        <!-- Card 1: Year Filter, Department Filter & API Live Card -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-4 border border-white shadow-bento space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-forth-50 text-forth-600 flex items-center justify-center border border-forth-100 shrink-0">
+                <i class="fa-solid fa-microchip text-sm"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase block leading-none">ฐานข้อมูลฝึกอบรม</span>
+                <span id="header-fiscal-year" class="text-xs font-heading font-bold text-forth-900 mt-1 block">กำลังโหลด...</span>
+              </div>
+            </div>
 
-    <!-- Filters & View Switcher -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
-      <div class="flex flex-wrap gap-3 flex-1">
-        <select id="typeFilter" onchange="renderAll()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
-          <option value="ALL">ประเภทการยื่น: ทั้งหมด</option>
-          <option value="INTERNAL_EXTERNAL">ยื่นฝึกภายใน-ภายนอก</option>
-          <option value="PRE_INTERN">ยื่นฝึกเตรียม / จบฝึกงาน</option>
-        </select>
+            <div class="flex items-center space-x-1.5 bg-emerald-50/80 border border-emerald-200/80 px-3 py-1.5 rounded-full shrink-0">
+              <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <div class="text-[10px] leading-tight font-heading">
+                <span class="text-slate-400 block">Sheet API:</span>
+                <span id="api-status-text" class="font-bold text-emerald-700">Live</span>
+              </div>
+            </div>
+          </div>
 
-        <select id="monthFilter" onchange="renderAll()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
-          <option value="ALL">เดือนฝึกอบรม: ทั้งปี 2570</option>
-        </select>
-
-        <input type="text" id="searchInput" oninput="renderAll()" placeholder="ค้นหาชื่อหลักสูตร..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-sky-600" />
-      </div>
-
-      <!-- View Switcher -->
-      <div class="inline-flex rounded-lg bg-slate-100 p-1 self-start lg:self-auto">
-        <button id="btnTableView" onclick="switchView('table')" class="px-4 py-1.5 rounded-md text-sm font-medium bg-white text-sky-900 shadow-sm">รายการ & กำหนดยื่น</button>
-        <button id="btnCalendarView" onclick="switchView('calendar')" class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900">ปฏิทินรายเดือน</button>
-      </div>
-    </div>
-
-    <!-- Legend -->
-    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
-      <span class="font-semibold text-slate-700">คำอธิบายสัญลักษณ์:</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500"></span> วันหยุดบริษัท (67 วัน)</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span> หลักสูตรลดของเสียในกระบวนการผลิต</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-500"></span> หลักสูตรตรวจสอบคุณภาพแผงวงจรฯ</span>
-    </div>
-
-    <!-- TABLE VIEW -->
-    <div id="tableView" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 text-sm border-b border-slate-200">
-              <th class="py-3.5 px-4 font-semibold">วันที่ฝึกอบรม</th>
-              <th class="py-3.5 px-4 font-semibold">กำหนดวันยื่น (ล่วงหน้า 1 เดือน)</th>
-              <th class="py-3.5 px-4 font-semibold">ชื่อหลักสูตร</th>
-              <th class="py-3.5 px-4 font-semibold">ประเภทการยื่น</th>
-              <th class="py-3.5 px-4 font-semibold">สถานะการยื่น</th>
-              <th class="py-3.5 px-4 font-semibold text-right">จัดการ</th>
-            </tr>
-          </thead>
-          <tbody id="scheduleTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- CALENDAR VIEW -->
-    <div id="calendarView" class="hidden space-y-4">
-      <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
-        <button onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50 text-sm">← เดือนก่อนหน้า</button>
-        <h2 id="calendarTitle" class="text-lg font-bold text-sky-900"></h2>
-        <button onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-lg border hover:bg-slate-50 text-sm">เดือนถัดไป →</button>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="grid grid-cols-7 bg-slate-100 text-center text-xs font-semibold text-slate-600 py-2.5 border-b">
-          <div class="text-red-600">อาทิตย์</div><div>จันทร์</div><div>อังคาร</div><div>พุธ</div><div>พฤหัสบดี</div><div>ศุกร์</div><div class="text-red-600">เสาร์</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+            <div>
+              <label for="filter-year" class="text-[10px] font-semibold text-slate-400 block mb-1 pl-2">ปี พ.ศ. ที่อบรม</label>
+              <select id="filter-year" onchange="handleGlobalScopeChange()" class="w-full px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-full text-xs font-heading font-medium text-slate-700 focus:ring-2 focus:ring-forth-500 focus:outline-none transition cursor-pointer">
+                <option value="">ทุกปี (2569 – 2570)</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-dept" class="text-[10px] font-semibold text-slate-400 block mb-1 pl-2">ขอบเขตหน่วยงาน</label>
+              <select id="filter-dept" onchange="handleGlobalScopeChange()" class="w-full px-3 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-full text-xs font-heading font-medium text-slate-700 focus:ring-2 focus:ring-forth-500 focus:outline-none transition cursor-pointer">
+                <option value="">ดูภาพรวมทั้งบริษัท</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+
+        <!-- Card 2 & 3: Paired KPI Cards (Dynamic by Year & Department) -->
+        <div class="grid grid-cols-2 gap-4">
+          
+          <!-- Left KPI Card: Certified Employees -->
+          <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 border border-white shadow-bento flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-forth-200 transition">
+            <div class="w-11 h-11 rounded-2xl bg-forth-50 text-forth-600 flex items-center justify-center text-lg mb-3 shadow-inner border border-forth-100 group-hover:scale-105 transition">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <span id="kpi-approved-label" class="text-xs font-medium text-slate-500">พนักงานรับรองแล้ว</span>
+            <div class="mt-1 flex items-baseline justify-center space-x-1">
+              <span id="kpi-approved-count" class="text-2xl xl:text-3xl font-heading font-bold text-emerald-600">0</span>
+              <span class="text-xs font-bold text-emerald-600">คน</span>
+            </div>
+            <div class="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+              <span id="kpi-approved-pct">0.0%</span>&nbsp;ของ <span id="kpi-total-company" class="ml-1">0</span> คน
+            </div>
+          </div>
+
+          <!-- Right KPI Card: Legal / Company Target -->
+          <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 border border-white shadow-bento flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-forth-200 transition">
+            <div class="w-11 h-11 rounded-2xl bg-sky-50 text-forth-cyan flex items-center justify-center text-lg mb-3 shadow-inner border border-sky-100 group-hover:scale-105 transition">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <span class="text-xs font-medium text-slate-500">เป้าหมายขั้นต่ำ (<span id="kpi-target-pct-badge">กำลังโหลด...</span>)</span>
+            <div class="mt-1 flex items-baseline justify-center space-x-1">
+              <span id="kpi-target-count" class="text-2xl xl:text-3xl font-heading font-bold text-forth-800">0</span>
+              <span class="text-xs font-bold text-forth-800">คน</span>
+            </div>
+            <div class="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
+              <span id="kpi-target-status">กำลังคำนวณ...</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Card 4: Bottom-Left Smooth Area Chart -->
+        <div class="bg-white/95 backdrop-blur-sm rounded-3xl p-5 border border-white shadow-bento space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 id="trend-chart-title" class="font-heading font-bold text-sm text-forth-900">สถิติการเข้ารับการฝึกอบรมรายเดือน</h3>
+              <p id="trend-chart-subtitle" class="text-[11px] text-slate-400">จำนวนผู้เข้าอบรมสะสมแยกตามเดือน</p>
+            </div>
+            <div class="flex items-center space-x-1.5 shrink-0">
+              <span class="px-2.5 py-1 rounded-full bg-forth-50 text-forth-700 font-heading font-bold text-[11px] border border-forth-100">
+                <span id="trend-total-logs">0</span> รายการ
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-50 text-forth-600 font-heading font-bold text-[11px] border border-sky-100">
+                <span id="trend-total-courses">0</span> วิชา
+              </span>
+            </div>
+          </div>
+
+          <div class="h-52 w-full pt-1">
+            <canvas id="monthlyTrendChart"></canvas>
+          </div>
+        </div>
+
       </div>
+
+      <!-- RIGHT COLUMN (8 Cols) -->
+      <div class="lg:col-span-8 bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-bento overflow-hidden flex flex-col">
+        
+        <!-- Top Floating Control Bar -->
+        <div class="p-4 md:p-5 bg-gradient-to-r from-forth-900 via-forth-800 to-forth-700 text-white space-y-3">
+          <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+            
+            <div class="flex-1 flex items-center bg-white rounded-full p-1 pl-4 shadow-md">
+              <i class="fa-solid fa-magnifying-glass text-forth-500 text-xs mr-2.5"></i>
+              <input type="text" id="search-input" oninput="applyFilters()" placeholder="ค้นหา (เช่น รหัสพนักงาน, ชื่อ-นามสกุล, แผนก, หลักสูตร)..." class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+              <button onclick="applyFilters()" class="bg-forth-600 hover:bg-forth-500 text-white font-heading font-semibold text-xs px-5 py-1.5 rounded-full transition shadow-sm shrink-0">
+                ค้นหา
+              </button>
+            </div>
+
+            <label class="inline-flex items-center justify-between xl:justify-start bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full cursor-pointer transition select-none shrink-0">
+              <span class="text-xs font-heading font-medium text-white mr-3">เฉพาะผู้ผ่านการรับรอง</span>
+              <div class="relative inline-flex items-center">
+                <input type="checkbox" id="toggle-cert-only" onchange="applyFilters()" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-700/80 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-forth-cyan"></div>
+              </div>
+            </label>
+
+          </div>
+
+          <!-- Secondary Compact Filter Pills -->
+          <div id="filter-controls-bar" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-position" onchange="applyFilters()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-[11px] text-white focus:outline-none cursor-pointer [&>option]:text-slate-800">
+                <option value="">-- ทุกตำแหน่งงาน --</option>
+              </select>
+
+              <select id="filter-course" onchange="applyFilters()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-[11px] text-white focus:outline-none cursor-pointer [&>option]:text-slate-800">
+                <option value="">-- ทุกหลักสูตร/วิชา --</option>
+              </select>
+
+              <div id="wrapper-filter-status">
+                <select id="filter-status" onchange="applyFilters()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-[11px] text-white focus:outline-none cursor-pointer [&>option]:text-slate-800">
+                  <option value="">-- สถานะเข้าร่วมทั้งหมด --</option>
+                  <option value="Attend">เข้าร่วม (Attend)</option>
+                  <option value="Pass">ผ่านการอบรม (Pass)</option>
+                  <option value="Absent">ขาดอบรม (Absent)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-sky-200 font-heading">
+              แสดงข้อมูล <span id="showing-count" class="font-bold text-white">0</span> รายการ
+            </div>
+          </div>
+        </div>
+
+        <!-- DEPARTMENT COMPARISON BAR CHART SECTION -->
+        <div id="chart-section-wrapper" class="p-4 md:p-5 border-b border-slate-100 bg-slate-50/40">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-heading font-bold text-sm text-forth-900 flex items-center">
+                <span class="w-2.5 h-2.5 rounded-full bg-forth-600 mr-2"></span>
+                กราฟเปรียบเทียบจำนวนผู้เข้าอบรมและผู้ผ่านการรับรองรายแผนก
+              </h3>
+              <p class="text-[11px] text-slate-500 ml-4">คลิกที่แท่งกราฟของแผนกเพื่อดูตัวเลข KPI และรายชื่อของแผนกนั้น</p>
+            </div>
+            <div class="flex items-center space-x-3 text-[11px] font-heading">
+              <span class="inline-flex items-center text-slate-600">
+                <span class="w-3 h-3 rounded-sm bg-forth-400 mr-1.5"></span> ผู้เข้าอบรมทั้งหมด
+              </span>
+              <span class="inline-flex items-center text-slate-600">
+                <span class="w-3 h-3 rounded-sm bg-forth-800 mr-1.5"></span> ผ่านการรับรองแล้ว
+              </span>
+            </div>
+          </div>
+
+          <div class="h-56 w-full bg-white rounded-2xl p-3 border border-slate-200/70 shadow-sm">
+            <canvas id="deptComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <!-- MAIN DATA TABLE -->
+        <div class="overflow-x-auto min-h-[320px] flex-1">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap md:whitespace-normal">
+            <thead id="table-head" class="bg-forth-50/90 text-forth-900 font-heading font-semibold uppercase tracking-wider border-b border-forth-100">
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-100 text-slate-700">
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PAGINATION FOOTER -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div class="flex items-center space-x-2 text-slate-500">
+            <span>แสดงหน้าละ:</span>
+            <select id="page-size" onchange="changePageSize()" class="bg-white border border-slate-200 rounded-full px-3 py-1 focus:outline-none text-slate-700 font-medium">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+            </select>
+            <span>รายการ</span>
+          </div>
+          <div class="flex items-center space-x-1" id="pagination-controls"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: 60-DAY POST-TRAINING CERTIFICATION CALENDAR                   -->
+    <!-- ===================================================================== -->
+    <div id="bento-calendar-view" class="hidden space-y-5">
+      
+      <div class="bg-gradient-to-r from-forth-900 via-forth-800 to-forth-700 text-white rounded-3xl p-5 md:p-6 shadow-bento flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-semibold bg-forth-cyan/20 text-sky-200 border border-forth-cyan/30">
+            <i class="fa-solid fa-scale-balanced mr-1.5 text-forth-cyan"></i> ข้อกำหนดตาม พ.ร.บ. ส่งเสริมการพัฒนาฝีมือแรงงาน
+          </div>
+          <h2 class="text-lg md:text-xl font-heading font-bold text-white">ปฏิทินกำหนดการยื่นขอรับรองหลักสูตรและค่าใช้จ่าย (ภายใน 60 วันหลังอบรม)</h2>
+          <p class="text-xs text-sky-100/90 leading-relaxed max-w-3xl">
+            บมจ. ฟอร์ท อีเอ็มเอส ต้องยื่นขอรับรองหลักสูตรและค่าใช้จ่ายในการจัดฝึกอบรม <strong>ภายใน 60 วันนับแต่วันที่เสร็จสิ้นการฝึกอบรม</strong> เพื่อสิทธิประโยชน์ทางภาษี 200% (แสดงข้อมูลจริงจากฐานข้อมูลอบรมปี 2569 – 2570)
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/15 text-center shrink-0 w-full md:w-auto">
+          <span class="text-[10px] text-sky-200 uppercase block tracking-wider font-semibold">กรอบเวลาหลังอบรม</span>
+          <span class="text-2xl font-bold font-heading text-forth-cyan">60 วัน</span>
+        </div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-bento p-5 md:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-heading font-bold text-sm text-forth-900 flex items-center">
+            <i class="fa-solid fa-calculator text-forth-600 mr-2"></i> เครื่องมือคำนวณวันสุดท้ายของการยื่นรับรอง (60-Day Deadline Calculator)
+          </h3>
+          <span class="text-xs text-slate-400">คำนวณวันหมดเขตอัตโนมัติ</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end bg-forth-50/50 p-4 rounded-2xl border border-forth-100">
+          <div>
+            <label for="calc-train-date" class="block text-xs font-medium text-slate-700 mb-1.5"><i class="fa-solid fa-calendar-day mr-1 text-forth-600"></i> ระบุวันที่จัดฝึกอบรมเสร็จสิ้น:</label>
+            <input type="date" id="calc-train-date" onchange="calculateCustomDeadline()" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-full text-xs text-slate-800 focus:ring-2 focus:ring-forth-500 focus:outline-none shadow-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5"><i class="fa-solid fa-flag-checkered mr-1 text-rose-600"></i> วันสุดท้ายที่ต้องยื่นรับรอง (60 วัน):</label>
+            <div id="calc-result-date" class="w-full px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-rose-600 shadow-inner flex items-center justify-between">
+              <span>-- เลือกวันที่อบรม --</span>
+              <i class="fa-solid fa-clock"></i>
+            </div>
+          </div>
+
+          <div>
+            <div id="calc-status-badge" class="w-full px-4 py-2 bg-slate-200/80 text-slate-500 rounded-full text-xs font-medium text-center">
+              กรุณาระบุวันที่เพื่อตรวจสอบ
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-sm rounded-3xl border border-white shadow-bento overflow-hidden">
+        <div class="p-4 md:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-forth-900 flex items-center">
+              <i class="fa-solid fa-clock-rotate-left text-forth-600 mr-2"></i> สถานะการนับถอยหลังยื่นรับรองแยกตามรุ่นการอบรม (ข้อมูลปี 2569 – 2570)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">สรุปรายหลักสูตรเพื่อเตรียมรวบรวมเอกสารยื่นกรมพัฒนาฝีมือแรงงาน</p>
+          </div>
+          
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-medium text-[11px]"><i class="fa-solid fa-circle text-[8px] mr-1 text-emerald-500"></i> ปกติ (&gt;15 วัน)</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-medium text-[11px]"><i class="fa-solid fa-circle text-[8px] mr-1 text-amber-500"></i> ใกล้ครบกำหนด (≤15 วัน)</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-medium text-[11px]"><i class="fa-solid fa-circle text-[8px] mr-1 text-rose-500"></i> วิกฤต/เกินกำหนด</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto min-h-[250px]">
+          <table class="w-full text-left border-collapse text-xs whitespace-nowrap md:whitespace-normal">
+            <thead class="bg-forth-50 text-forth-900 font-heading font-semibold uppercase tracking-wider border-b border-forth-100">
+              <tr>
+                <th class="p-3.5 pl-5">หลักสูตร / จำนวนผู้เข้าอบรม</th>
+                <th class="p-3.5">วันที่จัดอบรม</th>
+                <th class="p-3.5">วันสุดท้ายที่ต้องยื่น (60 วัน)</th>
+                <th class="p-3.5">นับถอยหลัง (REMAINING)</th>
+                <th class="p-3.5">สถานะการยื่นรับรอง</th>
+                <th class="p-3.5 text-center">การดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="calendar-table-body" class="divide-y divide-slate-100 text-slate-700">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ANNUAL DSD PRE-SUBMISSION PLAN (แผนยื่นหลักสูตรล่วงหน้า ปี 70)   -->
+    <!-- ===================================================================== -->
+    <div id="bento-dsd-plan-view" class="hidden space-y-5">
+
+      <!-- Executive Banner -->
+      <div class="bg-gradient-to-r from-forth-900 via-forth-800 to-forth-700 text-white rounded-3xl p-5 md:p-6 shadow-bento flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-heading font-semibold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
+            <i class="fa-solid fa-calendar-days mr-1.5 text-emerald-300"></i> แผนการยื่นขอรับรองหลักสูตรฝึกอบรมประจำปี 2570 (ล่วงหน้า 1 เดือน)
+          </div>
+          <h2 class="text-lg md:text-xl font-heading font-bold text-white">ตารางแผนการยื่นหลักสูตรฝึกอบรมภายใน-ภายนอก และฝึกเตรียม/จบฝึกงาน</h2>
+          <p class="text-xs text-sky-100/90 leading-relaxed max-w-3xl">
+            คำนวณวันครบกำหนดยื่นเอกสารล่วงหน้า <strong>1 เดือนเต็มก่อนวันฝึกอบรม</strong> อัตโนมัติ พร้อมตรวจสอบปฏิทินวันหยุดประจำปีของบริษัททั้ง 67 วัน และรองรับการเพิ่มหลักสูตรใหม่ในอนาคต
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button onclick="openDsdModal()" class="bg-amber-400 hover:bg-amber-300 text-forth-900 font-heading font-bold text-xs px-5 py-2.5 rounded-full shadow-md transition flex items-center space-x-2 active:scale-95">
+            <i class="fa-solid fa-plus-circle text-sm"></i>
+            <span>เพิ่มรอบหลักสูตรยื่นอบรม</span>
+          </button>
+          <button onclick="resetDsdDefaultData()" title="คืนค่าข้อมูลตั้งต้นจากไฟล์ Excel" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-heading font-medium text-xs px-3.5 py-2.5 rounded-full transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span class="hidden sm:inline">รีเซ็ตข้อมูล Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="dsdSummaryCards"></div>
+
+      <!-- Filter & View Switcher Bar -->
+      <div class="bg-white/95 backdrop-blur-sm p-4 rounded-3xl shadow-bento border border-white flex flex-col xl:flex-row gap-3 justify-between items-stretch xl:items-center">
+        <div class="flex flex-wrap gap-2.5 flex-1">
+          <select id="dsdTypeFilter" onchange="renderDsdAll()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs font-heading font-medium bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-forth-500 cursor-pointer">
+            <option value="ALL">ประเภทการยื่น: ทั้งหมด</option>
+            <option value="INTERNAL_EXTERNAL">ยื่นฝึกภายใน-ภายนอก</option>
+            <option value="PRE_INTERN">ยื่นฝึกเตรียม / จบฝึกงาน</option>
+          </select>
+
+          <select id="dsdMonthFilter" onchange="renderDsdAll()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs font-heading font-medium bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-forth-500 cursor-pointer">
+            <option value="ALL">เดือนฝึกอบรม: ทั้งปี 2570</option>
+          </select>
+
+          <select id="dsdStatusFilter" onchange="renderDsdAll()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs font-heading font-medium bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-forth-500 cursor-pointer">
+            <option value="ALL">สถานะ: ทั้งหมด</option>
+            <option value="PENDING">⏳ รอยื่นเอกสาร</option>
+            <option value="SUBMITTED">✓ ยื่นเอกสารแล้ว</option>
+          </select>
+
+          <div class="flex-1 min-w-[200px] flex items-center bg-slate-50 border border-slate-200 rounded-full px-3.5 py-1.5">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2"></i>
+            <input type="text" id="dsdSearchInput" oninput="renderDsdAll()" placeholder="ค้นหาชื่อหลักสูตร..." class="w-full bg-transparent text-xs text-slate-800 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- 3-Mode View Switcher -->
+        <div class="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200/80 self-start xl:self-auto shrink-0">
+          <button id="btnDsdTable" onclick="switchDsdSubView('table')" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-semibold bg-forth-800 text-white shadow-sm transition">
+            <i class="fa-solid fa-list-check mr-1"></i> รายการ & กำหนดยื่น
+          </button>
+          <button id="btnDsdCalendar" onclick="switchDsdSubView('calendar')" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-medium text-slate-600 hover:text-forth-900 transition">
+            <i class="fa-solid fa-calendar-days mr-1"></i> ปฏิทินรายเดือน
+          </button>
+          <button id="btnDsdMatrix" onclick="switchDsdSubView('matrix')" class="px-3.5 py-1.5 rounded-full text-xs font-heading font-medium text-slate-600 hover:text-forth-900 transition">
+            <i class="fa-solid fa-table-cells mr-1"></i> สรุปรายเดือน (Excel)
+          </button>
+        </div>
+      </div>
+
+      <!-- Legend Bar -->
+      <div class="bg-white/80 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-white flex flex-wrap items-center gap-4 text-xs text-slate-600">
+        <span class="font-heading font-bold text-forth-900">สัญลักษณ์ในแผน:</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> วันหยุดประจำปี/วันหยุดชดเชยบริษัท (67 วัน)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span> วิธีการปฏิบัติงานเพื่อลดการเกิดของเสียในกระบวนการผลิต</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-500"></span> หลักสูตร การตรวจสอบคุณภาพแผงวงจรอิเล็กทรอนิกส์</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-forth-600"></span> กำหนดยื่นเอกสาร (ล่วงหน้า 1 เดือน)</span>
+      </div>
+
+      <!-- SUB-VIEW A: INTERACTIVE SCHEDULE TABLE -->
+      <div id="dsdTableView" class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-bento border border-white overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-forth-50 text-forth-900 font-heading font-semibold uppercase tracking-wider border-b border-forth-100">
+                <th class="py-3.5 px-5">วันที่ฝึกอบรม</th>
+                <th class="py-3.5 px-4">กำหนดวันยื่น (ล่วงหน้า 1 เดือน)</th>
+                <th class="py-3.5 px-4">ชื่อหลักสูตร</th>
+                <th class="py-3.5 px-4">ประเภทการยื่น</th>
+                <th class="py-3.5 px-4">สถานะการยื่น</th>
+                <th class="py-3.5 px-5 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="dsdScheduleTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: 12-MONTH VISUAL CALENDAR -->
+      <div id="dsdCalendarView" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white/95 p-4 rounded-3xl border border-white shadow-bento">
+          <button onclick="changeDsdCalendarMonth(-1)" class="px-4 py-1.5 rounded-full border border-slate-200 hover:bg-forth-50 text-xs font-heading font-semibold text-forth-800 transition">
+            <i class="fa-solid fa-chevron-left mr-1"></i> เดือนก่อนหน้า
+          </button>
+          <div class="flex items-center space-x-2">
+            <h3 id="dsdCalendarTitle" class="text-base md:text-lg font-heading font-bold text-forth-900"></h3>
+            <select id="dsdCalendarMonthJump" onchange="jumpDsdCalendarMonth(this.value)" class="px-3 py-1 bg-slate-50 border border-slate-200 rounded-full text-xs font-heading text-slate-700 focus:outline-none"></select>
+          </div>
+          <button onclick="changeDsdCalendarMonth(1)" class="px-4 py-1.5 rounded-full border border-slate-200 hover:bg-forth-50 text-xs font-heading font-semibold text-forth-800 transition">
+            เดือนถัดไป <i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+
+        <div class="bg-white/95 rounded-3xl border border-white overflow-hidden shadow-bento">
+          <div class="grid grid-cols-7 bg-forth-900 text-center text-xs font-heading font-semibold text-white py-3">
+            <div class="text-rose-300">อาทิตย์</div>
+            <div>จันทร์</div>
+            <div>อังคาร</div>
+            <div>พุธ</div>
+            <div>พฤหัสบดี</div>
+            <div>ศุกร์</div>
+            <div class="text-rose-300">เสาร์</div>
+          </div>
+          <div id="dsdCalendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: 12-MONTH EXCEL OVERVIEW CARDS -->
+      <div id="dsdMatrixView" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="dsdMatrixGrid"></div>
+
     </div>
 
   </main>
 
-  <!-- ADD COURSE MODAL -->
-  <div id="addModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold text-slate-900">เพิ่มรอบหลักสูตรยื่นอบรมใหม่</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+  <!-- CORPORATE FOOTER -->
+  <footer class="max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 border-t border-slate-200/60 mt-4">
+    <div>
+      <strong>FORTH EMS PUBLIC COMPANY LIMITED</strong> — Human Resource Development (HRD) Smart Command Portal
+    </div>
+    <div class="mt-1 sm:mt-0">
+      รองรับมาตรฐานการยื่นขอรับรองหลักสูตรตาม พ.ร.บ. ส่งเสริมการพัฒนาฝีมือแรงงาน
+    </div>
+  </footer>
+
+  <!-- MODAL 1: แสดงรายชื่อผู้เข้าอบรมในหลักสูตร (60-Day View) -->
+  <div id="attendees-modal" class="fixed inset-0 bg-forth-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-gradient-to-r from-forth-900 to-forth-700 text-white p-4 md:p-5 flex items-center justify-between">
+        <div>
+          <h3 class="font-heading font-bold text-base md:text-lg text-white" id="modal-course-title">รายชื่อผู้เข้าร่วมอบรม</h3>
+          <p class="text-xs text-sky-200 mt-0.5" id="modal-course-sub">วันที่อบรม: -</p>
+        </div>
+        <button onclick="closeAttendeesModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
       </div>
 
-      <div class="space-y-3 text-sm">
+      <div class="p-4 md:p-6 overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between bg-forth-50 border border-forth-100 rounded-2xl p-3.5 text-xs text-forth-900">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-users text-forth-600 text-sm"></i>
+            <span>จำนวนผู้เข้าร่วมทั้งหมด: <strong id="modal-total-count" class="text-forth-700 font-bold">0</strong> คน</span>
+          </div>
+          <span id="modal-approved-badge" class="bg-emerald-100 text-emerald-800 font-semibold px-3 py-1 rounded-full text-[11px]">
+            รับรองแล้ว 0 คน
+          </span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-700 font-heading font-semibold border-b border-slate-200">
+              <tr>
+                <th class="p-3 pl-4">รหัสพนักงาน</th>
+                <th class="p-3">ชื่อ-นามสกุล</th>
+                <th class="p-3">แผนก/ฝ่าย</th>
+                <th class="p-3">ตำแหน่ง</th>
+                <th class="p-3 text-center">สถานะการรับรอง</th>
+              </tr>
+            </thead>
+            <tbody id="modal-table-body" class="divide-y divide-slate-100">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeAttendeesModal()" class="px-5 py-2 bg-forth-800 hover:bg-forth-700 text-white text-xs font-heading font-semibold rounded-full transition shadow-sm">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: เพิ่มรอบหลักสูตรยื่นอบรมใหม่ (DSD Annual Plan) -->
+  <div id="dsdAddModal" class="fixed inset-0 bg-forth-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+      <div class="bg-gradient-to-r from-forth-900 to-forth-700 text-white p-4 md:p-5 flex justify-between items-center">
         <div>
-          <label class="block font-medium text-slate-700 mb-1">ประเภทการยื่น</label>
-          <select id="newType" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-            <option value="INTERNAL_EXTERNAL">ยื่นฝึกภายใน-ภายนอก</option>
-            <option value="PRE_INTERN">ยื่นฝึกเตรียม / จบฝึกงาน</option>
-          </select>
+          <h3 class="text-base md:text-lg font-heading font-bold">เพิ่มรอบหลักสูตรยื่นกรมพัฒนาฝีมือแรงงาน</h3>
+          <p class="text-xs text-sky-200 mt-0.5">เลือกวันอบรมได้ครั้งละหลายวัน ระบบจะคำนวณวันยื่นล่วงหน้า 1 เดือนให้อัตโนมัติ</p>
+        </div>
+        <button onclick="closeDsdModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="dsdNewType" class="block font-heading font-semibold text-slate-700 mb-1">ประเภทการยื่น</label>
+            <select id="dsdNewType" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-forth-500">
+              <option value="INTERNAL_EXTERNAL">ยื่นฝึกภายใน-ภายนอก</option>
+              <option value="PRE_INTERN">ยื่นฝึกเตรียม / จบฝึกงาน</option>
+            </select>
+          </div>
+          <div>
+            <label for="dsdNewColor" class="block font-heading font-semibold text-slate-700 mb-1">สีป้ายกำกับหลักสูตร</label>
+            <select id="dsdNewColor" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-forth-500">
+              <option value="emerald">สีเขียว (กลุ่มการผลิต / ลดของเสีย)</option>
+              <option value="orange">สีส้ม (กลุ่มคุณภาพ / อิเล็กทรอนิกส์)</option>
+              <option value="blue">สีน้ำเงิน (กลุ่มเทคนิค / วิศวกรรม)</option>
+              <option value="purple">สีม่วง (กลุ่มความปลอดภัย / บริหาร)</option>
+            </select>
+          </div>
         </div>
 
         <div>
-          <label class="block font-medium text-slate-700 mb-1">ชื่อหลักสูตร (เลือกที่มีอยู่ หรือพิมพ์ชื่อใหม่)</label>
-          <input type="text" id="newCourseName" list="courseSuggestions" placeholder="เช่น การใช้งานเครื่องมือวัดละเอียดในโรงงาน" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-          <datalist id="courseSuggestions">
+          <label for="dsdNewCourseName" class="block font-heading font-semibold text-slate-700 mb-1">ชื่อหลักสูตร (เลือกที่มีอยู่ หรือพิมพ์ชื่อหลักสูตรใหม่)</label>
+          <input type="text" id="dsdNewCourseName" list="dsdCourseSuggestions" placeholder="เช่น การตรวจสอบคุณภาพแผงวงจรอิเล็กทรอนิกส์ (รุ่นที่ 2)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-forth-500" />
+          <datalist id="dsdCourseSuggestions">
             <option value="วิธีการปฏิบัติงานเพื่อลดการเกิดของเสียในกระบวนการผลิต">
             <option value="หลักสูตร การตรวจสอบคุณภาพแผงวงจรอิเล็กทรอนิกส์">
           </datalist>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">วันที่ฝึกอบรม (ค.ศ.)</label>
-            <input type="date" id="newTrainDate" value="2027-03-04" onchange="previewSubmissionDate()" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        <!-- Multi-date picker -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+          <label for="dsdNewTrainDate" class="block font-heading font-semibold text-forth-900">เลือกวันที่ฝึกอบรม (เพิ่มได้หลายวันในรอบเดียว):</label>
+          <div class="flex items-center gap-2">
+            <input type="date" id="dsdNewTrainDate" value="2027-03-04" onchange="previewDsdDate()" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-forth-500" />
+            <button type="button" onclick="addDateToBatch()" class="bg-forth-700 hover:bg-forth-600 text-white font-heading font-semibold px-4 py-2 rounded-xl transition shrink-0">
+              <i class="fa-solid fa-plus mr-1"></i> เพิ่มวันนี้เข้ารายการ
+            </button>
           </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">สีป้ายกำกับหลักสูตร</label>
-            <select id="newColor" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-              <option value="emerald">สีเขียว (กลุ่มการผลิต/ลดของเสีย)</option>
-              <option value="orange">สีส้ม (กลุ่มคุณภาพ/อิเล็กทรอนิกส์)</option>
-              <option value="blue">สีน้ำเงิน (กลุ่มเทคนิค/วิศวกรรม)</option>
-              <option value="purple">สีม่วง (กลุ่มความปลอดภัย/บริหาร)</option>
-            </select>
-          </div>
+
+          <!-- Selected dates chips -->
+          <div id="dsdBatchDatesList" class="flex flex-wrap gap-1.5 pt-1"></div>
         </div>
 
         <!-- Auto-calculated Preview & Holiday Warning -->
-        <div id="datePreviewBox" class="p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 space-y-1"></div>
+        <div id="dsdDatePreviewBox" class="p-3.5 rounded-2xl bg-forth-50 border border-forth-200 text-forth-900 space-y-1"></div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-3 border-t">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm hover:bg-slate-50">ยกเลิก</button>
-        <button onclick="saveNewSchedule()" class="px-5 py-2 rounded-lg bg-sky-800 hover:bg-sky-700 text-white text-sm font-medium">บันทึกลงตาราง</button>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeDsdModal()" class="px-4 py-2 rounded-full border border-slate-300 text-xs font-heading font-medium hover:bg-slate-100 transition">ยกเลิก</button>
+        <button onclick="saveNewDsdSchedules()" class="px-5 py-2 rounded-full bg-forth-800 hover:bg-forth-700 text-white text-xs font-heading font-semibold shadow-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกลงตารางแผนยื่น
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- JAVASCRIPT LOGIC -->
   <script>
-    const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+    // =========================================================================
+    // 1. GOOGLE SHEETS LIVE API CONFIGURATION (ข้อมูลเดิมปี 2569 - 2570)
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbysZhLhLNMb5Yd1FxmCnch7clHQBRqpFzUOdTJgh5xbgqmQ0L3hkDdDPKtLNqOchO8W/exec";
+
+    let rawData = { employees: [], courses: [], logs: [], companyTarget: [] };
+    let filteredData = [];
+    let currentTab = 'logs';
+    let currentPage = 1;
+    let pageSize = 25;
+
+    let empMap = {};
+    let courseMap = {};
+    let groupedCourseData = {};
+
+    let monthlyChartInstance = null;
+    let deptChartInstance = null;
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-forth-900 text-white border-forth-700',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-200',
+        error: 'fa-circle-xmark text-rose-200'
+      };
+      toast.className = `animate-toast pointer-events-auto flex items-center space-x-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs font-heading ${colors[type] || colors.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function parseCleanNumber(val, defaultVal = 0) {
+      if (val === undefined || val === null || val === '') return defaultVal;
+      const num = parseFloat(String(val).replace(/[%,\s]/g, ''));
+      return isNaN(num) ? defaultVal : num;
+    }
+
+    function safeParseDate(dateStr) {
+      if (!dateStr) return null;
+      if (dateStr instanceof Date && !isNaN(dateStr.getTime())) {
+        const y = dateStr.getFullYear();
+        if (y > 2400) {
+          return new Date(y - 543, dateStr.getMonth(), dateStr.getDate());
+        }
+        return dateStr;
+      }
+      const str = String(dateStr).trim();
+      const parts = str.split(/[\/\-T\s]/);
+      if (parts.length >= 3) {
+        let p0 = parseInt(parts[0], 10);
+        let p1 = parseInt(parts[1], 10);
+        let p2 = parseInt(parts[2], 10);
+        if (!isNaN(p0) && !isNaN(p1) && !isNaN(p2)) {
+          // Format YYYY-MM-DD (CE or BE)
+          if (p0 > 1000) {
+            const year = p0 > 2400 ? p0 - 543 : p0;
+            const parsed = new Date(year, p1 - 1, p2);
+            if (!isNaN(parsed.getTime())) return parsed;
+          }
+          // Format DD/MM/YYYY (CE or BE)
+          if (p2 > 1000) {
+            const year = p2 > 2400 ? p2 - 543 : p2;
+            const parsed = new Date(year, p1 - 1, p0);
+            if (!isNaN(parsed.getTime())) return parsed;
+          }
+        }
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        if (d.getFullYear() > 2400) {
+          return new Date(d.getFullYear() - 543, d.getMonth(), d.getDate());
+        }
+        return d;
+      }
+      return null;
+    }
+
+    function getLogYearCE(log) {
+      const d = safeParseDate(log.Start_Date);
+      if (d) return String(d.getFullYear());
+      return '';
+    }
+
+    function extractTargetConfig(data) {
+      if (!data || typeof data !== 'object') return null;
+
+      let targetRows = null;
+      if (Array.isArray(data.companyTarget) && data.companyTarget.length > 0) {
+        targetRows = data.companyTarget;
+      } else if (Array.isArray(data.Company_Target) && data.Company_Target.length > 0) {
+        targetRows = data.Company_Target;
+      } else {
+        for (const key of Object.keys(data)) {
+          const val = data[key];
+          if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && val[0] !== null) {
+            const rowKeys = Object.keys(val[0]).map(k => k.trim().toLowerCase());
+            if (rowKeys.some(rk => rk.includes('target_percent') || rk.includes('total_employee'))) {
+              targetRows = val;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!targetRows || targetRows.length === 0) return null;
+
+      const validRows = targetRows.filter(r => r && Object.values(r).some(v => v !== '' && v !== null && v !== undefined));
+      const row = validRows.length > 0 ? validRows[validRows.length - 1] : targetRows[0];
+
+      const normalized = {};
+      Object.keys(row).forEach(k => {
+        const cleanKey = String(k).trim().toLowerCase().replace(/\s+/g, '_');
+        normalized[cleanKey] = row[k];
+      });
+
+      return normalized;
+    }
+
+    async function loadData() {
+      const icon = document.getElementById("refresh-icon");
+      const statusText = document.getElementById("api-status-text");
+      const statusDot = document.getElementById("api-status-dot");
+
+      if (icon) icon.classList.add("fa-spin");
+      if (statusText) statusText.innerText = "Sync...";
+      
+      showLoadingState();
+
+      try {
+        const separator = API_URL.includes('?') ? '&' : '?';
+        const freshUrl = `${API_URL}${separator}_nocache=${Date.now()}`;
+        const res = await fetch(freshUrl, { cache: "no-store" });
+        const data = await res.json();
+        
+        rawData = data;
+        processDataMaps();
+        populateFilterOptions();
+        updateDashboardByScope();
+        renderDepartmentComparisonChart();
+        applyFilters();
+
+        if (statusText) {
+          statusText.innerText = "Live";
+          statusText.className = "font-bold text-emerald-700";
+        }
+        if (statusDot) {
+          statusDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        }
+
+      } catch (err) {
+        console.error("Fetch API Error:", err);
+        showErrorState();
+        if (statusText) {
+          statusText.innerText = "Offline";
+          statusText.className = "font-bold text-rose-600";
+        }
+        if (statusDot) {
+          statusDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        }
+      } finally {
+        if (icon) icon.classList.remove("fa-spin");
+      }
+    }
+
+    function processDataMaps() {
+      empMap = {};
+      courseMap = {};
+
+      if (rawData.employees) {
+        rawData.employees.forEach(e => { empMap[String(e.Employee_ID).trim()] = e; });
+      }
+      if (rawData.courses) {
+        rawData.courses.forEach(c => { courseMap[String(c.Course_ID).trim()] = c; });
+      }
+    }
+
+    function isLogApproved(l) {
+      const colG = String(l.Col_G_Value || '').toLowerCase().trim();
+      const cs = String(l.Cert_Status || '').toLowerCase().trim();
+      const combinedStatus = `${colG} ${cs}`;
+
+      if (
+        combinedStatus.includes('approved') || 
+        combinedStatus.includes('รับรองแล้ว') || 
+        combinedStatus.includes('ผ่านการรับรอง') ||
+        combinedStatus.includes('ผ่าน') ||
+        colG === 'yes' || 
+        colG === 'y' || 
+        colG === 'true' ||
+        colG === '1'
+      ) {
+        if (!combinedStatus.includes('ไม่') && !combinedStatus.includes('รอ') && !combinedStatus.includes('pending')) {
+          return true;
+        }
+      }
+      if (l.Cert_PDF_URL && String(l.Cert_PDF_URL).trim() !== '') {
+        return true;
+      }
+      return false;
+    }
+
+    function updateDashboardByScope() {
+      const selectedDept = document.getElementById('filter-dept') ? document.getElementById('filter-dept').value : '';
+      const selectedYear = document.getElementById('filter-year') ? document.getElementById('filter-year').value : '';
+      const allLogs = rawData.logs || [];
+      const allEmps = rawData.employees || [];
+      const allCourses = rawData.courses || [];
+
+      let targetYear = 2027;
+      let targetPercentage = 80;
+      let companyTotalEmployees = 0;
+      let companyMandatoryTarget = 0;
+
+      const targetConfig = extractTargetConfig(rawData);
+
+      if (targetConfig) {
+        companyTotalEmployees = parseCleanNumber(
+          targetConfig['total_employees'] ?? targetConfig['total_employee'],
+          0
+        );
+
+        if (targetConfig['target_year']) {
+          targetYear = targetConfig['target_year'];
+        }
+
+        let rawPct = targetConfig['target_percentage'];
+        if (rawPct === undefined || rawPct === '') {
+          const pctKey = Object.keys(targetConfig).find(k => k.includes('percent'));
+          if (pctKey) rawPct = targetConfig[pctKey];
+        }
+
+        if (rawPct !== undefined && rawPct !== null && String(rawPct).trim() !== '') {
+          let parsedPct = parseCleanNumber(rawPct, NaN);
+          if (!isNaN(parsedPct)) {
+            if (parsedPct > 0 && parsedPct <= 1) {
+              parsedPct = Math.round(parsedPct * 10000) / 100;
+            }
+            targetPercentage = parsedPct;
+          }
+        }
+
+        companyMandatoryTarget = parseCleanNumber(
+          targetConfig['mandatory_target_count'] ?? targetConfig['target_count'],
+          0
+        );
+      }
+
+      if (companyTotalEmployees <= 0) companyTotalEmployees = 1183;
+
+      if (selectedYear) {
+        const yCE = parseInt(selectedYear, 10);
+        document.getElementById('header-fiscal-year').innerText = `พ.ศ. ${yCE + 543} (${yCE})`;
+      } else {
+        document.getElementById('header-fiscal-year').innerText = `ปี 2569 – 2570 (ทั้งหมด)`;
+      }
+
+      // Filter logs by Year first
+      let yearScopedLogs = allLogs.filter(l => {
+        if (!selectedYear) return true;
+        return getLogYearCE(l) === selectedYear;
+      });
+
+      let scopeTotalEmployees = 0;
+      let scopeLogs = [];
+      let scopeTargetCount = 0;
+
+      if (!selectedDept) {
+        scopeTotalEmployees = companyTotalEmployees;
+        scopeLogs = yearScopedLogs;
+        scopeTargetCount = companyMandatoryTarget > 0
+          ? companyMandatoryTarget
+          : Math.ceil(scopeTotalEmployees * (targetPercentage / 100));
+
+        document.getElementById('kpi-approved-label').innerText = selectedYear
+          ? `รับรองแล้ว (ปี ${parseInt(selectedYear) + 543})`
+          : 'พนักงานรับรองแล้ว';
+        document.getElementById('trend-chart-title').innerText = 'สถิติการเข้ารับการฝึกอบรมรายเดือน';
+        document.getElementById('trend-chart-subtitle').innerText = selectedYear
+          ? `จำนวนผู้เข้าอบรมแยกตามเดือน ปี พ.ศ. ${parseInt(selectedYear) + 543}`
+          : 'จำนวนผู้เข้าอบรมสะสมแยกตามเดือน (ทั้งบริษัท)';
+      } else {
+        const deptEmps = allEmps.filter(e => String(e.Department || '').trim() === selectedDept);
+        scopeTotalEmployees = deptEmps.length;
+        scopeLogs = yearScopedLogs.filter(l => {
+          const emp = empMap[String(l.Employee_ID).trim()] || {};
+          return String(emp.Department || '').trim() === selectedDept;
+        });
+
+        const uniqueEmpInLogs = new Set(scopeLogs.map(l => String(l.Employee_ID || '').trim()).filter(Boolean));
+        if (uniqueEmpInLogs.size > scopeTotalEmployees) {
+          scopeTotalEmployees = uniqueEmpInLogs.size;
+        }
+
+        scopeTargetCount = Math.ceil(scopeTotalEmployees * (targetPercentage / 100));
+
+        document.getElementById('kpi-approved-label').innerText = `รับรองแล้ว (${selectedDept})`;
+        document.getElementById('trend-chart-title').innerText = `สถิติฝึกอบรมรายเดือน (${selectedDept})`;
+        document.getElementById('trend-chart-subtitle').innerText = `จำนวนผู้เข้าอบรมสะสมเฉพาะแผนก ${selectedDept}`;
+      }
+
+      const approvedEmpSet = new Set();
+      const activeCourseSet = new Set();
+
+      scopeLogs.forEach(l => {
+        if (isLogApproved(l) && l.Employee_ID) {
+          approvedEmpSet.add(String(l.Employee_ID).trim());
+        }
+        if (l.Course_ID) {
+          activeCourseSet.add(String(l.Course_ID).trim());
+        }
+      });
+
+      const approvedCount = approvedEmpSet.size;
+      const passPct = scopeTotalEmployees > 0
+        ? ((approvedCount / scopeTotalEmployees) * 100).toFixed(1)
+        : '0.0';
+
+      document.getElementById('kpi-approved-count').innerText = approvedCount.toLocaleString();
+      document.getElementById('kpi-approved-pct').innerText = `${passPct}%`;
+      document.getElementById('kpi-total-company').innerText = scopeTotalEmployees.toLocaleString();
+
+      document.getElementById('kpi-target-pct-badge').innerText = `≥ ${targetPercentage}%`;
+      document.getElementById('kpi-target-count').innerText = scopeTargetCount.toLocaleString();
+
+      const targetStatus = document.getElementById('kpi-target-status');
+      if (approvedCount >= scopeTargetCount) {
+        targetStatus.innerText = "ผ่านเป้าหมายแล้ว";
+        targetStatus.parentElement.className = "mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        const remaining = scopeTargetCount - approvedCount;
+        targetStatus.innerText = `คงเหลือ ${remaining.toLocaleString()} คน`;
+        targetStatus.parentElement.className = "mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70";
+      }
+
+      document.getElementById('trend-total-logs').innerText = scopeLogs.length.toLocaleString();
+      document.getElementById('trend-total-courses').innerText = (!selectedDept && !selectedYear ? allCourses.length : activeCourseSet.size).toLocaleString();
+
+      const totalCompanyApproved = new Set();
+      allLogs.forEach(l => {
+        if (isLogApproved(l) && l.Employee_ID) totalCompanyApproved.add(String(l.Employee_ID).trim());
+      });
+      document.getElementById('badge-certs').innerText = totalCompanyApproved.size;
+      document.getElementById('badge-employees').innerText = allEmps.length;
+
+      renderMonthlyTrendChart(scopeLogs);
+    }
+
+    function renderMonthlyTrendChart(logsSource) {
+      const ctx = document.getElementById('monthlyTrendChart');
+      if (!ctx) return;
+
+      const logsToUse = Array.isArray(logsSource) ? logsSource : (rawData.logs || []);
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'มี.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const monthCounts = new Array(12).fill(0);
+      let hasValidDates = false;
+
+      logsToUse.forEach(log => {
+        const d = safeParseDate(log.Start_Date);
+        if (d) {
+          monthCounts[d.getMonth()]++;
+          hasValidDates = true;
+        }
+      });
+
+      let labels = thaiMonths;
+      let values = monthCounts;
+
+      if (!hasValidDates) {
+        labels = ['ไตรมาส 1', 'ไตรมาส 2', 'ไตรมาส 3', 'ไตรมาส 4'];
+        values = [0, 0, 0, logsToUse.length];
+      }
+
+      if (monthlyChartInstance) {
+        monthlyChartInstance.destroy();
+      }
+
+      const canvasCtx = ctx.getContext('2d');
+      const gradient = canvasCtx.createLinearGradient(0, 0, 0, 200);
+      gradient.addColorStop(0, 'rgba(0, 119, 204, 0.32)');
+      gradient.addColorStop(1, 'rgba(0, 174, 239, 0.01)');
+
+      monthlyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'ผู้เข้าอบรม (คน)',
+            data: values,
+            borderColor: '#005ba3',
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            tension: 0.42,
+            fill: true,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#005ba3',
+            pointBorderWidth: 2,
+            pointRadius: 3.5,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#002244',
+              titleFont: { family: 'Prompt', size: 11 },
+              bodyFont: { family: 'Sarabun', size: 12 },
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Sarabun', size: 10 }, color: '#64748b' }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: 'rgba(203, 213, 225, 0.35)' },
+              ticks: { precision: 0, font: { family: 'Sarabun', size: 10 }, color: '#64748b' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDepartmentComparisonChart() {
+      const ctx = document.getElementById('deptComparisonChart');
+      if (!ctx) return;
+
+      const selectedDept = document.getElementById('filter-dept') ? document.getElementById('filter-dept').value : '';
+      const selectedYear = document.getElementById('filter-year') ? document.getElementById('filter-year').value : '';
+      const deptStats = {};
+
+      (rawData.employees || []).forEach(emp => {
+        const dept = String(emp.Department || 'ไม่ระบุแผนก').trim();
+        if (!deptStats[dept]) {
+          deptStats[dept] = { totalLogs: 0, approvedSet: new Set() };
+        }
+      });
+
+      (rawData.logs || []).forEach(log => {
+        if (selectedYear && getLogYearCE(log) !== selectedYear) return;
+        const empId = String(log.Employee_ID || '').trim();
+        const emp = empMap[empId] || {};
+        const dept = String(emp.Department || 'ไม่ระบุแผนก').trim();
+
+        if (!deptStats[dept]) {
+          deptStats[dept] = { totalLogs: 0, approvedSet: new Set() };
+        }
+        deptStats[dept].totalLogs++;
+        if (isLogApproved(log) && empId) {
+          deptStats[dept].approvedSet.add(empId);
+        }
+      });
+
+      const deptLabels = Object.keys(deptStats).sort((a, b) => deptStats[b].totalLogs - deptStats[a].totalLogs);
+      const trainedData = deptLabels.map(d => deptStats[d].totalLogs);
+      const approvedData = deptLabels.map(d => deptStats[d].approvedSet.size);
+
+      const trainedColors = deptLabels.map(d => (!selectedDept || d === selectedDept) ? '#3898ec' : 'rgba(56, 152, 236, 0.25)');
+      const approvedColors = deptLabels.map(d => (!selectedDept || d === selectedDept) ? '#003366' : 'rgba(0, 51, 102, 0.25)');
+
+      if (deptChartInstance) {
+        deptChartInstance.destroy();
+      }
+
+      deptChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: deptLabels.length > 0 ? deptLabels : ['ไม่มีข้อมูลแผนก'],
+          datasets: [
+            {
+              label: 'ผู้เข้าอบรมทั้งหมด (รายการ)',
+              data: deptLabels.length > 0 ? trainedData : [0],
+              backgroundColor: trainedColors,
+              hoverBackgroundColor: '#0077cc',
+              borderRadius: 6,
+              barPercentage: 0.7,
+              categoryPercentage: 0.65
+            },
+            {
+              label: 'ผ่านการรับรองแล้ว (คน)',
+              data: deptLabels.length > 0 ? approvedData : [0],
+              backgroundColor: approvedColors,
+              hoverBackgroundColor: '#002244',
+              borderRadius: 6,
+              barPercentage: 0.7,
+              categoryPercentage: 0.65
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const clickedDept = deptLabels[idx];
+              const deptSelect = document.getElementById('filter-dept');
+              if (deptSelect && clickedDept && clickedDept !== 'ไม่ระบุแผนก') {
+                deptSelect.value = (deptSelect.value === clickedDept) ? '' : clickedDept;
+                handleGlobalScopeChange();
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#002244',
+              titleFont: { family: 'Prompt', size: 12 },
+              bodyFont: { family: 'Sarabun', size: 12 },
+              padding: 10,
+              cornerRadius: 10
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Sarabun', size: 11, weight: '600' }, color: '#334155' }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: 'rgba(203, 213, 225, 0.4)' },
+              ticks: { precision: 0, font: { family: 'Sarabun', size: 11 }, color: '#64748b' }
+            }
+          }
+        }
+      });
+    }
+
+    function populateFilterOptions() {
+      const currentDept = document.getElementById('filter-dept') ? document.getElementById('filter-dept').value : '';
+      const currentYear = document.getElementById('filter-year') ? document.getElementById('filter-year').value : '';
+      const depts = new Set();
+      const positions = new Set();
+      const years = new Set(['2026', '2027']); // รองรับปี 2569 และ 2570 เสมอ
+
+      (rawData.employees || []).forEach(e => {
+        if (e.Department) depts.add(String(e.Department).trim());
+        if (e.Position) positions.add(String(e.Position).trim());
+      });
+
+      (rawData.logs || []).forEach(l => {
+        const y = getLogYearCE(l);
+        if (y && parseInt(y) >= 2020) years.add(y);
+      });
+
+      const yearSelect = document.getElementById('filter-year');
+      yearSelect.innerHTML = '<option value="">ทุกปี (2569 – 2570)</option>';
+      Array.from(years).sort().forEach(y => {
+        const be = parseInt(y, 10) + 543;
+        yearSelect.innerHTML += `<option value="${y}" ${y === currentYear ? 'selected' : ''}>ปี พ.ศ. ${be} (${y})</option>`;
+      });
+
+      const deptSelect = document.getElementById('filter-dept');
+      deptSelect.innerHTML = '<option value="">ดูภาพรวมทั้งบริษัท</option>';
+      Array.from(depts).sort().forEach(d => {
+        deptSelect.innerHTML += `<option value="${d}" ${d === currentDept ? 'selected' : ''}>แผนก: ${d}</option>`;
+      });
+
+      const posSelect = document.getElementById('filter-position');
+      posSelect.innerHTML = '<option value="">-- ทุกตำแหน่งงาน --</option>';
+      Array.from(positions).sort().forEach(p => {
+        posSelect.innerHTML += `<option value="${p}">${p}</option>`;
+      });
+
+      const courseSelect = document.getElementById('filter-course');
+      courseSelect.innerHTML = '<option value="">-- ทุกหลักสูตร/วิชา --</option>';
+      (rawData.courses || []).forEach(c => {
+        const cName = c.Course_Name || c.Course_ID;
+        courseSelect.innerHTML += `<option value="${c.Course_ID}">${cName}</option>`;
+      });
+    }
+
+    function handleGlobalScopeChange() {
+      updateDashboardByScope();
+      renderDepartmentComparisonChart();
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('search-input').value.toLowerCase().trim();
+      const dept = document.getElementById('filter-dept').value;
+      const selectedYear = document.getElementById('filter-year').value;
+      const pos = document.getElementById('filter-position').value;
+      const selectedCourse = document.getElementById('filter-course').value;
+      const status = document.getElementById('filter-status').value;
+      const certOnly = document.getElementById('toggle-cert-only').checked;
+
+      if (currentTab === 'logs') {
+        filteredData = (rawData.logs || []).filter(log => {
+          const emp = empMap[String(log.Employee_ID).trim()] || {};
+          const course = courseMap[String(log.Course_ID).trim()] || {};
+          
+          const matchSearch = !search || 
+            String(log.Employee_ID).toLowerCase().includes(search) ||
+            String(emp.First_Name || '').toLowerCase().includes(search) ||
+            String(emp.Last_Name || '').toLowerCase().includes(search) ||
+            String(emp.Department || '').toLowerCase().includes(search) ||
+            String(course.Course_Name || '').toLowerCase().includes(search) ||
+            String(log.Log_ID || '').toLowerCase().includes(search);
+
+          const matchYear = !selectedYear || getLogYearCE(log) === selectedYear;
+          const matchDept = !dept || String(emp.Department || '').trim() === dept;
+          const matchPos = !pos || String(emp.Position || '').trim() === pos;
+          const matchCourse = !selectedCourse || String(log.Course_ID).trim() === String(selectedCourse).trim();
+          const matchStatus = !status || String(log.Attendance_Status).toLowerCase() === status.toLowerCase();
+          const matchCert = !certOnly || isLogApproved(log);
+
+          return matchSearch && matchYear && matchDept && matchPos && matchCourse && matchStatus && matchCert;
+        });
+
+      } else if (currentTab === 'certs') {
+        filteredData = (rawData.logs || []).filter(log => {
+          const emp = empMap[String(log.Employee_ID).trim()] || {};
+          const course = courseMap[String(log.Course_ID).trim()] || {};
+
+          const matchSearch = !search || 
+            String(log.Employee_ID).toLowerCase().includes(search) ||
+            String(emp.First_Name || '').toLowerCase().includes(search) ||
+            String(emp.Last_Name || '').toLowerCase().includes(search) ||
+            String(emp.Department || '').toLowerCase().includes(search) ||
+            String(course.Course_Name || '').toLowerCase().includes(search);
+
+          const matchYear = !selectedYear || getLogYearCE(log) === selectedYear;
+          const matchDept = !dept || String(emp.Department || '').trim() === dept;
+          const matchPos = !pos || String(emp.Position || '').trim() === pos;
+          const matchCourse = !selectedCourse || String(log.Course_ID).trim() === String(selectedCourse).trim();
+          const matchCert = !certOnly || isLogApproved(log);
+
+          return matchSearch && matchYear && matchDept && matchPos && matchCourse && matchCert;
+        });
+
+      } else if (currentTab === 'employees') {
+        filteredData = (rawData.employees || []).filter(emp => {
+          const empId = String(emp.Employee_ID).trim();
+          const matchSearch = !search || 
+            empId.toLowerCase().includes(search) ||
+            String(emp.First_Name || '').toLowerCase().includes(search) ||
+            String(emp.Last_Name || '').toLowerCase().includes(search) ||
+            String(emp.Department || '').toLowerCase().includes(search);
+
+          const matchDept = !dept || String(emp.Department || '').trim() === dept;
+          const matchPos = !pos || String(emp.Position || '').trim() === pos;
+
+          let matchCourse = true;
+          if (selectedCourse) {
+            matchCourse = (rawData.logs || []).some(l => 
+              String(l.Employee_ID).trim() === empId && String(l.Course_ID).trim() === String(selectedCourse).trim()
+            );
+          }
+
+          let matchCert = true;
+          if (certOnly) {
+            matchCert = (rawData.logs || []).some(l => 
+              String(l.Employee_ID).trim() === empId && isLogApproved(l)
+            );
+          }
+
+          return matchSearch && matchDept && matchPos && matchCourse && matchCert;
+        });
+      }
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+
+      ['logs', 'certs', 'employees', 'dsd-plan'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        if (t === tab) {
+          btn.className = "px-3.5 py-1.5 rounded-full text-xs font-heading font-semibold transition-all bg-forth-800 text-white shadow-sm whitespace-nowrap flex items-center space-x-1.5";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded-full text-xs font-heading font-medium transition-all text-slate-600 hover:text-forth-800 whitespace-nowrap flex items-center space-x-1.5";
+        }
+      });
+
+      const calBtn = document.getElementById('nav-calendar');
+      if (tab === 'calendar') {
+        calBtn.className = "px-3 py-1.5 rounded-full text-xs font-heading font-semibold bg-rose-600 text-white transition flex items-center space-x-1.5 shadow-sm";
+      } else {
+        calBtn.className = "px-3 py-1.5 rounded-full text-xs font-heading font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition flex items-center space-x-1.5";
+      }
+
+      const dashboardView = document.getElementById('bento-dashboard-view');
+      const calendarView = document.getElementById('bento-calendar-view');
+      const dsdPlanView = document.getElementById('bento-dsd-plan-view');
+      const chartSection = document.getElementById('chart-section-wrapper');
+      const statusFilterWrapper = document.getElementById('wrapper-filter-status');
+
+      dashboardView.classList.add('hidden');
+      calendarView.classList.add('hidden');
+      dsdPlanView.classList.add('hidden');
+
+      if (tab === 'calendar') {
+        calendarView.classList.remove('hidden');
+        renderCalendarTableGrouped();
+      } else if (tab === 'dsd-plan') {
+        dsdPlanView.classList.remove('hidden');
+        renderDsdAll();
+      } else {
+        dashboardView.classList.remove('hidden');
+        if (tab === 'logs') {
+          chartSection.classList.remove('hidden');
+          statusFilterWrapper.classList.remove('hidden');
+        } else {
+          chartSection.classList.add('hidden');
+          statusFilterWrapper.classList.add('hidden');
+        }
+        applyFilters();
+      }
+    }
+
+    function renderTable() {
+      document.getElementById('showing-count').innerText = filteredData.length.toLocaleString();
+
+      const thead = document.getElementById('table-head');
+      const tbody = document.getElementById('table-body');
+
+      if (currentTab === 'logs') {
+        thead.innerHTML = `
+          <tr>
+            <th class="p-3.5 pl-5">Log ID</th>
+            <th class="p-3.5">พนักงาน</th>
+            <th class="p-3.5">แผนก / ตำแหน่ง</th>
+            <th class="p-3.5">หลักสูตรการอบรม</th>
+            <th class="p-3.5">วันที่อบรม</th>
+            <th class="p-3.5">สถานะอบรม</th>
+            <th class="p-3.5">การรับรอง</th>
+          </tr>
+        `;
+      } else if (currentTab === 'certs') {
+        thead.innerHTML = `
+          <tr>
+            <th class="p-3.5 pl-5">รหัสพนักงาน</th>
+            <th class="p-3.5">ชื่อ-นามสกุล</th>
+            <th class="p-3.5">แผนก/ฝ่าย</th>
+            <th class="p-3.5">หลักสูตรอนุมัติ/รับรอง</th>
+            <th class="p-3.5">ประเภทการรับรอง</th>
+            <th class="p-3.5">สถานะรับรอง</th>
+            <th class="p-3.5 text-center">เอกสาร PDF</th>
+          </tr>
+        `;
+      } else if (currentTab === 'employees') {
+        thead.innerHTML = `
+          <tr>
+            <th class="p-3.5 pl-5">รหัสพนักงาน</th>
+            <th class="p-3.5">ชื่อ-นามสกุล</th>
+            <th class="p-3.5">แผนก/ฝ่าย</th>
+            <th class="p-3.5">ตำแหน่งงาน</th>
+            <th class="p-3.5 text-center">ประวัติอบรม</th>
+            <th class="p-3.5 text-center">สถานะรับรอง</th>
+          </tr>
+        `;
+      }
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageData = filteredData.slice(startIdx, startIdx + pageSize);
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="p-12 text-center text-slate-400">
+              <i class="fa-solid fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+              ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา
+            </td>
+          </tr>
+        `;
+        renderPaginationControls(0);
+        return;
+      }
+
+      let rowsHTML = '';
+      pageData.forEach(item => {
+        if (currentTab === 'logs') {
+          const emp = empMap[String(item.Employee_ID).trim()] || {};
+          const course = courseMap[String(item.Course_ID).trim()] || {};
+
+          rowsHTML += `
+            <tr class="hover:bg-forth-50/40 transition border-b border-slate-100">
+              <td class="p-3.5 pl-5 font-heading font-semibold text-forth-600">${item.Log_ID || '-'}</td>
+              <td class="p-3.5">
+                <div class="font-semibold text-slate-900">${emp.First_Name || ''} ${emp.Last_Name || ''}</div>
+                <div class="text-[11px] text-slate-400">ID: ${item.Employee_ID}</div>
+              </td>
+              <td class="p-3.5">
+                <div class="font-medium text-slate-700">${emp.Department || '-'}</div>
+                <div class="text-[11px] text-slate-400">${emp.Position || '-'}</div>
+              </td>
+              <td class="p-3.5 font-medium text-slate-800">${course.Course_Name || item.Course_ID || '-'}</td>
+              <td class="p-3.5 text-slate-500">${formatDate(item.Start_Date)}</td>
+              <td class="p-3.5">${getStatusBadge(item.Attendance_Status)}</td>
+              <td class="p-3.5">${getCertApprovalStatusBadge(item)}</td>
+            </tr>
+          `;
+
+        } else if (currentTab === 'certs') {
+          const emp = empMap[String(item.Employee_ID).trim()] || {};
+          const course = courseMap[String(item.Course_ID).trim()] || {};
+          const pdfUrl = item.Cert_PDF_URL || item.Cert_URL || '';
+          
+          rowsHTML += `
+            <tr class="hover:bg-forth-50/40 transition border-b border-slate-100">
+              <td class="p-3.5 pl-5 font-heading font-semibold text-slate-700">${item.Employee_ID}</td>
+              <td class="p-3.5 font-semibold text-slate-900">${emp.First_Name || ''} ${emp.Last_Name || ''}</td>
+              <td class="p-3.5"><span class="bg-forth-50 text-forth-700 border border-forth-100 px-2.5 py-0.5 rounded-full text-[11px] font-medium">${emp.Department || '-'}</span></td>
+              <td class="p-3.5 font-medium text-forth-900">${course.Course_Name || item.Course_ID || 'หลักสูตรรับรองมาตรฐาน'}</td>
+              <td class="p-3.5">${getCertCategoryBadge(item.Cert_Category || course.Training_Type)}</td>
+              <td class="p-3.5">${getCertApprovalStatusBadge(item)}</td>
+              <td class="p-3.5 text-center">
+                ${pdfUrl ? `
+                  <a href="${pdfUrl}" target="_blank" class="inline-flex items-center bg-forth-600 hover:bg-forth-700 text-white font-heading font-medium text-[11px] px-3.5 py-1.5 rounded-full shadow-sm transition">
+                    <i class="fa-solid fa-file-pdf mr-1.5"></i> เปิดไฟล์ PDF
+                  </a>
+                ` : `
+                  <span class="text-slate-400 italic text-[11px]">ไม่มีไฟล์แนบ</span>
+                `}
+              </td>
+            </tr>
+          `;
+
+        } else if (currentTab === 'employees') {
+          const empId = String(item.Employee_ID).trim();
+          const logCount = getEmployeeLogCount(empId);
+          const isEmpCertified = (rawData.logs || []).some(l => String(l.Employee_ID).trim() === empId && isLogApproved(l));
+
+          rowsHTML += `
+            <tr class="hover:bg-forth-50/40 transition border-b border-slate-100">
+              <td class="p-3.5 pl-5 font-heading font-semibold text-slate-700">${empId}</td>
+              <td class="p-3.5 font-semibold text-slate-900">${item.First_Name || ''} ${item.Last_Name || ''}</td>
+              <td class="p-3.5">${item.Department || '-'}</td>
+              <td class="p-3.5 text-slate-600">${item.Position || '-'}</td>
+              <td class="p-3.5 text-center">
+                <span class="bg-forth-50 text-forth-700 border border-forth-100 px-3 py-1 rounded-full text-[11px] font-semibold">
+                  ${logCount} รายการ
+                </span>
+              </td>
+              <td class="p-3.5 text-center">
+                ${isEmpCertified 
+                  ? `<span class="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-[11px] font-medium"><i class="fa-solid fa-circle-check mr-1"></i> รับรองแล้ว</span>`
+                  : `<span class="inline-flex items-center bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full text-[11px]">ยังไม่รับรอง</span>`
+                }
+              </td>
+            </tr>
+          `;
+        }
+      });
+
+      tbody.innerHTML = rowsHTML;
+      renderPaginationControls(Math.ceil(filteredData.length / pageSize));
+    }
+
+    function renderCalendarTableGrouped() {
+      const tbody = document.getElementById('calendar-table-body');
+      const logs = rawData.logs || [];
+
+      if (logs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p-10 text-center text-slate-400">
+              ไม่พบประวัติการฝึกอบรมในระบบ
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      groupedCourseData = {};
+      logs.forEach(log => {
+        const cId = String(log.Course_ID || 'UNCATEGORIZED').trim();
+        const dStr = log.Start_Date || 'NO_DATE';
+        const groupKey = `${cId}_${dStr}`;
+
+        if (!groupedCourseData[groupKey]) {
+          const course = courseMap[cId] || {};
+          groupedCourseData[groupKey] = {
+            courseId: cId,
+            courseName: course.Course_Name || cId || 'หลักสูตรอบรม',
+            startDate: dStr,
+            logs: []
+          };
+        }
+        groupedCourseData[groupKey].logs.push(log);
+      });
+
+      const today = new Date();
+      let html = '';
+
+      Object.keys(groupedCourseData).forEach(groupKey => {
+        const group = groupedCourseData[groupKey];
+        const attendeeCount = group.logs.length;
+        const trainDateStr = group.startDate;
+
+        let deadlineStr = '-';
+        let countdownBadge = '-';
+        let statusBadge = '-';
+
+        let approvedInGroup = 0;
+        group.logs.forEach(l => { if (isLogApproved(l)) approvedInGroup++; });
+
+        if (trainDateStr && trainDateStr !== 'NO_DATE') {
+          const trainDate = safeParseDate(trainDateStr);
+          if (trainDate) {
+            const deadlineDate = new Date(trainDate);
+            deadlineDate.setDate(deadlineDate.getDate() + 60);
+
+            deadlineStr = formatDate(deadlineDate);
+
+            const diffTime = deadlineDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (approvedInGroup === attendeeCount) {
+              countdownBadge = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-medium text-[11px]"><i class="fa-solid fa-check-double mr-1"></i> ยื่นครบ ${attendeeCount} คนแล้ว</span>`;
+              statusBadge = `<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check mr-1"></i> สมบูรณ์</span>`;
+            } else if (diffDays < 0) {
+              countdownBadge = `<span class="bg-rose-100 text-rose-800 border border-rose-300 px-3 py-1 rounded-full font-bold text-[11px]"><i class="fa-solid fa-triangle-exclamation mr-1"></i> เกิน ${Math.abs(diffDays)} วัน</span>`;
+              statusBadge = `<span class="text-rose-600 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> เลยกำหนด 60 วัน</span>`;
+            } else if (diffDays <= 15) {
+              countdownBadge = `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 rounded-full font-bold text-[11px] animate-pulse"><i class="fa-solid fa-clock mr-1"></i> เหลืออีก ${diffDays} วัน</span>`;
+              statusBadge = `<span class="text-amber-600 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> เร่งด่วน (ใกล้ครบ)</span>`;
+            } else {
+              countdownBadge = `<span class="bg-forth-50 text-forth-700 border border-forth-200 px-3 py-1 rounded-full font-medium text-[11px]"><i class="fa-solid fa-hourglass-half mr-1"></i> เหลืออีก ${diffDays} วัน</span>`;
+              statusBadge = `<span class="text-forth-600 font-medium"><i class="fa-solid fa-clock mr-1"></i> อยู่ในกำหนด 60 วัน</span>`;
+            }
+          }
+        }
+
+        html += `
+          <tr class="hover:bg-forth-50/40 transition border-b border-slate-100 text-xs">
+            <td class="p-3.5 pl-5">
+              <div class="font-heading font-bold text-slate-800 text-sm">${group.courseName}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 flex items-center">
+                <i class="fa-solid fa-users text-forth-600 mr-1.5"></i>
+                <span>ผู้เข้าอบรมรุ่นนี้: <strong class="text-forth-700 font-bold">${attendeeCount}</strong> คน</span>
+                ${approvedInGroup > 0 ? `<span class="ml-2 text-emerald-600 font-medium">(รับรองแล้ว ${approvedInGroup}/${attendeeCount})</span>` : ''}
+              </div>
+            </td>
+            <td class="p-3.5 text-slate-700 font-semibold">${formatDate(trainDateStr)}</td>
+            <td class="p-3.5 text-rose-700 font-bold">${deadlineStr}</td>
+            <td class="p-3.5">${countdownBadge}</td>
+            <td class="p-3.5">${statusBadge}</td>
+            <td class="p-3.5 text-center">
+              <button onclick="openAttendeesModal('${groupKey}')" class="inline-flex items-center bg-forth-700 hover:bg-forth-600 text-white font-heading font-medium text-[11px] px-3.5 py-1.5 rounded-full shadow-sm transition active:scale-95">
+                <i class="fa-solid fa-address-book mr-1.5"></i> รายชื่อพนักงาน
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function openAttendeesModal(groupKey) {
+      const group = groupedCourseData[groupKey];
+      if (!group) return;
+
+      document.getElementById('modal-course-title').innerText = group.courseName;
+      document.getElementById('modal-course-sub').innerText = `วันที่จัดอบรม: ${formatDate(group.startDate)}`;
+
+      const modalTbody = document.getElementById('modal-table-body');
+      let approvedCount = 0;
+      let rowsHTML = '';
+
+      group.logs.forEach(log => {
+        const emp = empMap[String(log.Employee_ID).trim()] || {};
+        const isApproved = isLogApproved(log);
+        if (isApproved) approvedCount++;
+
+        rowsHTML += `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-100 text-xs">
+            <td class="p-3 pl-4 font-semibold text-slate-700">${log.Employee_ID}</td>
+            <td class="p-3 font-medium text-slate-900">${emp.First_Name || ''} ${emp.Last_Name || ''}</td>
+            <td class="p-3 text-slate-600">${emp.Department || '-'}</td>
+            <td class="p-3 text-slate-600">${emp.Position || '-'}</td>
+            <td class="p-3 text-center">${getCertApprovalStatusBadge(log)}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('modal-total-count').innerText = group.logs.length;
+      document.getElementById('modal-approved-badge').innerText = `รับรองแล้ว ${approvedCount} / ${group.logs.length} คน`;
+      modalTbody.innerHTML = rowsHTML;
+
+      document.getElementById('attendees-modal').classList.remove('hidden');
+    }
+
+    function closeAttendeesModal() {
+      document.getElementById('attendees-modal').classList.add('hidden');
+    }
+
+    function calculateCustomDeadline() {
+      const inputVal = document.getElementById('calc-train-date').value;
+      const resultDiv = document.getElementById('calc-result-date');
+      const statusDiv = document.getElementById('calc-status-badge');
+
+      if (!inputVal) {
+        resultDiv.innerHTML = `<span>-- เลือกวันที่อบรม --</span><i class="fa-solid fa-clock"></i>`;
+        statusDiv.className = "w-full px-4 py-2 bg-slate-200/80 text-slate-500 rounded-full text-xs font-medium text-center";
+        statusDiv.innerText = "กรุณาระบุวันที่เพื่อตรวจสอบ";
+        return;
+      }
+
+      const trainDate = new Date(inputVal);
+      const deadlineDate = new Date(trainDate);
+      deadlineDate.setDate(deadlineDate.getDate() + 60);
+
+      const today = new Date();
+      const diffTime = deadlineDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      const thDateStr = deadlineDate.toLocaleDateString('th-TH', { day: '2-digit', month: 'long', year: 'numeric' });
+      resultDiv.innerHTML = `<span>${thDateStr}</span><i class="fa-solid fa-calendar-check text-emerald-600"></i>`;
+
+      if (diffDays < 0) {
+        statusDiv.className = "w-full px-4 py-2 bg-rose-100 text-rose-800 rounded-full text-xs font-bold text-center border border-rose-300";
+        statusDiv.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> เกินกำหนด 60 วันแล้ว (${Math.abs(diffDays)} วัน)`;
+      } else if (diffDays <= 15) {
+        statusDiv.className = "w-full px-4 py-2 bg-amber-100 text-amber-800 rounded-full text-xs font-bold text-center border border-amber-300";
+        statusDiv.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ต้องยื่นเร่งด่วน (เหลือ ${diffDays} วัน)`;
+      } else {
+        statusDiv.className = "w-full px-4 py-2 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold text-center border border-emerald-300";
+        statusDiv.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> อยู่ในกำหนดเวลา (เหลือ ${diffDays} วัน)`;
+      }
+    }
+
+    function getCertCategoryBadge(cat) {
+      const c = String(cat || '').toLowerCase();
+      if (c.includes('in-house') || c.includes('จัดฝึกอบรม') || c.includes('1')) {
+        return `<span class="bg-forth-50 text-forth-700 border border-forth-200 px-2.5 py-1 rounded-full text-[11px] font-medium"><i class="fa-solid fa-building-user mr-1"></i> จัดฝึกอบรม (In-house)</span>`;
+      } else if (c.includes('public') || c.includes('ส่งฝึกอบรม') || c.includes('2')) {
+        return `<span class="bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full text-[11px] font-medium"><i class="fa-solid fa-paper-plane mr-1"></i> ส่งฝึกอบรม (Public)</span>`;
+      } else if (c.includes('e-learning') || c.includes('ออนไลน์') || c.includes('3')) {
+        return `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full text-[11px] font-medium"><i class="fa-solid fa-laptop-code mr-1"></i> ออนไลน์ (E-learning)</span>`;
+      }
+      return `<span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-[11px]">${cat || 'จัดฝึกอบรม (In-house)'}</span>`;
+    }
+
+    function getCertApprovalStatusBadge(l) {
+      const colG = String(l.Col_G_Value || '').toLowerCase().trim();
+      const statusStr = String(l.Cert_Status || '').toLowerCase().trim();
+      const combined = `${colG} ${statusStr}`;
+
+      if (isLogApproved(l)) {
+        return `<span class="inline-flex items-center bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium"><i class="fa-solid fa-circle-check mr-1"></i> รับรองแล้ว</span>`;
+      } else if (combined.includes('not') || combined.includes('ไม่')) {
+        return `<span class="inline-flex items-center bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium"><i class="fa-solid fa-circle-xmark mr-1"></i> ไม่รับรอง</span>`;
+      }
+      
+      return `<span class="inline-flex items-center bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium"><i class="fa-solid fa-clock mr-1"></i> รอรับรอง</span>`;
+    }
+
+    function renderPaginationControls(totalPages) {
+      const container = document.getElementById('pagination-controls');
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+
+      let html = `
+        <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="w-7 h-7 rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40 flex items-center justify-center hover:bg-forth-50 transition">
+          <i class="fa-solid fa-chevron-left text-[10px]"></i>
+        </button>
+      `;
+
+      for (let i = 1; i <= totalPages; i++) {
+        html += `
+          <button onclick="goToPage(${i})" class="w-7 h-7 rounded-full border text-xs font-heading ${i === currentPage ? 'bg-forth-800 text-white border-forth-800 font-bold shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-forth-50'}">
+            ${i}
+          </button>
+        `;
+      }
+
+      html += `
+        <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="w-7 h-7 rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40 flex items-center justify-center hover:bg-forth-50 transition">
+          <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </button>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderTable();
+    }
+
+    function changePageSize() {
+      pageSize = parseInt(document.getElementById('page-size').value);
+      currentPage = 1;
+      renderTable();
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = safeParseDate(dateStr);
+      if (!d) return dateStr;
+      return d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function getStatusBadge(status) {
+      const s = String(status || '').toLowerCase();
+      if (s === 'pass' || s === 'ผ่าน') {
+        return `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium"><i class="fa-solid fa-check mr-1"></i> ผ่าน</span>`;
+      } else if (s === 'absent' || s === 'ขาด' || s === 'ขาดอบรม' || s === 'absen') {
+        return `<span class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium"><i class="fa-solid fa-xmark mr-1"></i> ขาด</span>`;
+      }
+      return `<span class="bg-forth-50 text-forth-700 border border-forth-200 px-2.5 py-0.5 rounded-full text-[11px] font-medium"><i class="fa-solid fa-clock mr-1"></i> ${status || 'Attend'}</span>`;
+    }
+
+    function getEmployeeLogCount(empId) {
+      return (rawData.logs || []).filter(l => String(l.Employee_ID).trim() === String(empId).trim()).length;
+    }
+
+    function showLoadingState() {
+      document.getElementById('table-body').innerHTML = `
+        <tr>
+          <td colspan="7" class="p-12 text-center text-slate-400">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-forth-600 border-t-transparent mb-3"></div>
+            <div class="font-heading font-medium text-forth-800">กำลังเชื่อมต่อข้อมูล Live Data ของ Forth EMS...</div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function showErrorState() {
+      document.getElementById('table-body').innerHTML = `
+        <tr>
+          <td colspan="7" class="p-10 text-center text-rose-500">
+            <i class="fa-solid fa-triangle-exclamation text-3xl mb-2"></i>
+            <div class="font-bold">ดึงข้อมูลจาก Google Sheet ไม่สำเร็จ กรุณากดปุ่มรีเฟรชอีกครั้ง</div>
+          </td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 2. ANNUAL DSD PRE-SUBMISSION SCHEDULE LOGIC (ข้อมูลแผนยื่นปี 2570 จาก Excel)
+    // =========================================================================
+    const DSD_STORAGE_KEY = 'forthems_dsd_schedules_2570_v1';
+    const THAI_MONTHS_FULL = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
     const THAI_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
-    // วันหยุดบริษัทปี 2570 (ค.ศ. 2027) จากไฟล์ Excel ต้นฉบับ (67 วัน)
+    // วันหยุดประจำปี / วันหยุดชดเชยบริษัทปี 2570 (67 วัน จากไฟล์ Excel ต้นฉบับ)
     const COMPANY_HOLIDAYS_2027 = new Set([
       "2027-01-01","2027-01-02","2027-01-03","2027-01-10","2027-01-17","2027-01-24","2027-01-31",
       "2027-02-07","2027-02-14","2027-02-21","2027-02-22","2027-02-28",
@@ -170,8 +1893,7 @@
       "2027-12-05","2027-12-06","2027-12-12","2027-12-19","2027-12-26","2027-12-31"
     ]);
 
-    // คำนวณวันยื่นล่วงหน้า 1 เดือน (ตามสูตร EDATE(date, -1) ใน Excel)
-    function calcSubmissionDate(isoDate) {
+    function calcDsdSubmissionDate(isoDate) {
       const [y, m, d] = isoDate.split("-").map(Number);
       let targetYear = y;
       let targetMonth = m - 1;
@@ -181,253 +1903,491 @@
       return `${targetYear}-${String(targetMonth).padStart(2, "0")}-${String(targetDay).padStart(2, "0")}`;
     }
 
-    function formatThaiDate(isoDate) {
+    function formatThaiShortDate(isoDate) {
       if (!isoDate) return "-";
       const [y, m, d] = isoDate.split("-").map(Number);
       return `${d} ${THAI_MONTHS_SHORT[m - 1]} ${y + 543}`;
     }
 
-    // ข้อมูลตั้งต้นจากไฟล์ Excel (2 หลักสูตร รวม 15 วันอบรม)
-    let schedules = [
-      ...["2027-01-04","2027-01-06","2027-01-11","2027-01-13","2027-01-18","2027-01-20","2027-01-25","2027-01-27"].map((dt, idx) => ({
-        id: idx + 1,
-        type: "INTERNAL_EXTERNAL",
-        courseName: "วิธีการปฏิบัติงานเพื่อลดการเกิดของเสียในกระบวนการผลิต",
-        trainDate: dt,
-        submitDate: calcSubmissionDate(dt),
-        color: "emerald",
-        status: "SUBMITTED"
-      })),
-      ...["2027-02-01","2027-02-03","2027-02-08","2027-02-10","2027-02-15","2027-02-17","2027-02-24"].map((dt, idx) => ({
-        id: idx + 100,
-        type: "INTERNAL_EXTERNAL",
-        courseName: "หลักสูตร การตรวจสอบคุณภาพแผงวงจรอิเล็กทรอนิกส์",
-        trainDate: dt,
-        submitDate: calcSubmissionDate(dt),
-        color: "orange",
-        status: "PENDING"
-      }))
-    ];
-
-    let currentCalMonth = 0; // 0 = มกราคม 2570
-
-    function init() {
-      const monthSelect = document.getElementById("monthFilter");
-      THAI_MONTHS.forEach((m, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx + 1).padStart(2, "0");
-        opt.textContent = `เดือน${m} 2570`;
-        monthSelect.appendChild(opt);
-      });
-      renderAll();
+    function getDefaultDsdSchedules() {
+      return [
+        ...["2027-01-04","2027-01-06","2027-01-11","2027-01-13","2027-01-18","2027-01-20","2027-01-25","2027-01-27"].map((dt, idx) => ({
+          id: 1000 + idx,
+          type: "INTERNAL_EXTERNAL",
+          courseName: "วิธีการปฏิบัติงานเพื่อลดการเกิดของเสียในกระบวนการผลิต",
+          trainDate: dt,
+          submitDate: calcDsdSubmissionDate(dt),
+          color: "emerald",
+          status: "SUBMITTED"
+        })),
+        ...["2027-02-01","2027-02-03","2027-02-08","2027-02-10","2027-02-15","2027-02-17","2027-02-24"].map((dt, idx) => ({
+          id: 2000 + idx,
+          type: "INTERNAL_EXTERNAL",
+          courseName: "หลักสูตร การตรวจสอบคุณภาพแผงวงจรอิเล็กทรอนิกส์",
+          trainDate: dt,
+          submitDate: calcDsdSubmissionDate(dt),
+          color: "orange",
+          status: "PENDING"
+        }))
+      ];
     }
 
-    function getBadgeClasses(color) {
+    let dsdSchedules = [];
+    let dsdCurrentCalMonth = 0; // 0 = มกราคม 2570
+    let dsdPendingBatchDates = [];
+
+    function initDsdModule() {
+      try {
+        const saved = localStorage.getItem(DSD_STORAGE_KEY);
+        dsdSchedules = saved ? JSON.parse(saved) : getDefaultDsdSchedules();
+      } catch (e) {
+        dsdSchedules = getDefaultDsdSchedules();
+      }
+
+      const monthSelect = document.getElementById("dsdMonthFilter");
+      const jumpSelect = document.getElementById("dsdCalendarMonthJump");
+      THAI_MONTHS_FULL.forEach((m, idx) => {
+        const val = String(idx + 1).padStart(2, "0");
+        monthSelect.innerHTML += `<option value="${val}">เดือน${m} 2570</option>`;
+        jumpSelect.innerHTML += `<option value="${idx}">${m} 2570</option>`;
+      });
+
+      updateDsdNavBadge();
+    }
+
+    function persistDsdSchedules() {
+      try {
+        localStorage.setItem(DSD_STORAGE_KEY, JSON.stringify(dsdSchedules));
+      } catch (e) {}
+      updateDsdNavBadge();
+    }
+
+    function updateDsdNavBadge() {
+      const badge = document.getElementById("badge-dsd-plan");
+      if (badge) badge.innerText = dsdSchedules.length;
+    }
+
+    function resetDsdDefaultData() {
+      if (confirm("ต้องการคืนค่าตารางแผนยื่นหลักสูตรปี 2570 กลับเป็นข้อมูลตั้งต้นจากไฟล์ Excel ใช่หรือไม่?")) {
+        dsdSchedules = getDefaultDsdSchedules();
+        persistDsdSchedules();
+        renderDsdAll();
+        showToast("คืนค่าข้อมูลตั้งต้นจากไฟล์ Excel เรียบร้อยแล้ว");
+      }
+    }
+
+    function getDsdBadgeClasses(color) {
       const map = {
-        emerald: "bg-emerald-100 text-emerald-800 border-emerald-200",
-        orange: "bg-orange-100 text-orange-800 border-orange-200",
-        blue: "bg-sky-100 text-sky-800 border-sky-200",
-        purple: "bg-purple-100 text-purple-800 border-purple-200"
+        emerald: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        orange: "bg-orange-50 text-orange-800 border-orange-200",
+        blue: "bg-sky-50 text-sky-800 border-sky-200",
+        purple: "bg-purple-50 text-purple-800 border-purple-200"
       };
       return map[color] || map.blue;
     }
 
-    function getFilteredSchedules() {
-      const typeVal = document.getElementById("typeFilter").value;
-      const monthVal = document.getElementById("monthFilter").value;
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    function getFilteredDsdSchedules() {
+      const typeVal = document.getElementById("dsdTypeFilter").value;
+      const monthVal = document.getElementById("dsdMonthFilter").value;
+      const statusVal = document.getElementById("dsdStatusFilter").value;
+      const query = document.getElementById("dsdSearchInput").value.trim().toLowerCase();
 
-      return schedules
+      return dsdSchedules
         .filter(item => typeVal === "ALL" || item.type === typeVal)
         .filter(item => monthVal === "ALL" || item.trainDate.split("-")[1] === monthVal)
+        .filter(item => statusVal === "ALL" || item.status === statusVal)
         .filter(item => item.courseName.toLowerCase().includes(query))
         .sort((a, b) => a.trainDate.localeCompare(b.trainDate));
     }
 
-    function renderSummary() {
-      const total = schedules.length;
-      const pending = schedules.filter(s => s.status === "PENDING").length;
-      const submitted = schedules.filter(s => s.status === "SUBMITTED").length;
-      const uniqueCourses = new Set(schedules.map(s => s.courseName)).size;
+    function renderDsdSummary() {
+      const total = dsdSchedules.length;
+      const pending = dsdSchedules.filter(s => s.status === "PENDING").length;
+      const submitted = dsdSchedules.filter(s => s.status === "SUBMITTED").length;
+      const uniqueCourses = new Set(dsdSchedules.map(s => s.courseName)).size;
 
-      document.getElementById("summaryCards").innerHTML = `
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">จำนวนหลักสูตรทั้งหมด</div>
-          <div class="text-2xl font-bold text-slate-900 mt-1">${uniqueCourses} <span class="text-sm font-normal text-slate-500">หลักสูตร</span></div>
+      document.getElementById("dsdSummaryCards").innerHTML = `
+        <div class="bg-white/95 p-4 rounded-3xl border border-white shadow-bento flex items-center space-x-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-forth-50 text-forth-600 flex items-center justify-center text-lg border border-forth-100 shrink-0">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-slate-500">จำนวนหลักสูตรในแผน</div>
+            <div class="text-2xl font-heading font-bold text-forth-900 mt-0.5">${uniqueCourses} <span class="text-xs font-normal text-slate-500">หลักสูตร</span></div>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">รอบฝึกอบรมทั้งหมด</div>
-          <div class="text-2xl font-bold text-sky-800 mt-1">${total} <span class="text-sm font-normal text-slate-500">วัน</span></div>
+        <div class="bg-white/95 p-4 rounded-3xl border border-white shadow-bento flex items-center space-x-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-forth-cyan flex items-center justify-center text-lg border border-sky-100 shrink-0">
+            <i class="fa-solid fa-calendar-day"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-slate-500">รอบฝึกอบรมทั้งหมด</div>
+            <div class="text-2xl font-heading font-bold text-forth-700 mt-0.5">${total} <span class="text-xs font-normal text-slate-500">วัน</span></div>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">รอดำเนินการยื่น</div>
-          <div class="text-2xl font-bold text-amber-600 mt-1">${pending} <span class="text-sm font-normal text-slate-500">รายการ</span></div>
+        <div class="bg-white/95 p-4 rounded-3xl border border-white shadow-bento flex items-center space-x-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg border border-amber-100 shrink-0">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-slate-500">รอดำเนินการยื่น</div>
+            <div class="text-2xl font-heading font-bold text-amber-600 mt-0.5">${pending} <span class="text-xs font-normal text-slate-500">รายการ</span></div>
+          </div>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500">ยื่นเอกสารแล้ว</div>
-          <div class="text-2xl font-bold text-emerald-600 mt-1">${submitted} <span class="text-sm font-normal text-slate-500">รายการ</span></div>
+        <div class="bg-white/95 p-4 rounded-3xl border border-white shadow-bento flex items-center space-x-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg border border-emerald-100 shrink-0">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-slate-500">ยื่นเอกสารแล้ว</div>
+            <div class="text-2xl font-heading font-bold text-emerald-600 mt-0.5">${submitted} <span class="text-xs font-normal text-slate-500">รายการ</span></div>
+          </div>
         </div>
       `;
     }
 
-    function renderTable() {
-      const rows = getFilteredSchedules();
-      const tbody = document.getElementById("scheduleTableBody");
+    function renderDsdTable() {
+      const rows = getFilteredDsdSchedules();
+      const tbody = document.getElementById("dsdScheduleTableBody");
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400">ไม่พบข้อมูลหลักสูตรตามเงื่อนไขที่เลือก</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-10 text-slate-400"><i class="fa-solid fa-calendar-xmark text-2xl mb-2 block text-slate-300"></i>ไม่พบข้อมูลหลักสูตรตามเงื่อนไขที่เลือก</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(item => {
+        const isTrainHoliday = COMPANY_HOLIDAYS_2027.has(item.trainDate);
         const isSubmitHoliday = COMPANY_HOLIDAYS_2027.has(item.submitDate);
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">${formatThaiDate(item.trainDate)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="font-semibold text-blue-700">${formatThaiDate(item.submitDate)}</span>
-              ${isSubmitHoliday ? '<span class="ml-1.5 text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">ตรงวันหยุดบริษัท</span>' : ''}
+          <tr class="hover:bg-forth-50/40 transition">
+            <td class="py-3.5 px-5 font-heading font-semibold text-slate-900 whitespace-nowrap">
+              ${formatThaiShortDate(item.trainDate)}
+              ${isTrainHoliday ? '<span class="ml-1.5 text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-semibold">วันหยุดบริษัท</span>' : ''}
             </td>
-            <td class="py-3 px-4">
-              <span class="inline-block px-2.5 py-1 rounded-md border text-xs font-medium ${getBadgeClasses(item.color)}">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="font-heading font-bold text-forth-700">${formatThaiShortDate(item.submitDate)}</span>
+              ${isSubmitHoliday ? '<span class="ml-1.5 text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold">ยื่นก่อนวันหยุด</span>' : ''}
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-3 py-1 rounded-full border text-xs font-medium ${getDsdBadgeClasses(item.color)}">
                 ${item.courseName}
               </span>
             </td>
-            <td class="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">
-              ${item.type === "INTERNAL_EXTERNAL" ? "ยื่นฝึกภายใน-ภายนอก" : "ยื่นฝึกเตรียม / จบฝึกงาน"}
+            <td class="py-3.5 px-4 text-slate-600 text-[11px] whitespace-nowrap">
+              ${item.type === "INTERNAL_EXTERNAL"
+                ? '<span class="bg-forth-50 text-forth-700 px-2.5 py-0.5 rounded-full border border-forth-100">ยื่นฝึกภายใน-ภายนอก</span>'
+                : '<span class="bg-purple-50 text-purple-700 px-2.5 py-0.5 rounded-full border border-purple-100">ยื่นฝึกเตรียม / จบฝึกงาน</span>'}
             </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <button onclick="toggleStatus(${item.id})" class="px-2.5 py-1 rounded-full text-xs font-medium ${item.status === 'SUBMITTED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${item.status === "SUBMITTED" ? "✓ ยื่นแล้ว" : "⏳ รอยื่นเอกสาร"}
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <button onclick="toggleDsdStatus(${item.id})" title="คลิกเพื่อเปลี่ยนสถานะ" class="px-3 py-1 rounded-full text-[11px] font-heading font-semibold transition ${item.status === 'SUBMITTED' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'}">
+                ${item.status === "SUBMITTED" ? '<i class="fa-solid fa-check mr-1"></i> ยื่นแล้ว' : '<i class="fa-solid fa-clock mr-1"></i> รอยื่นเอกสาร'}
               </button>
             </td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button onclick="deleteSchedule(${item.id})" class="text-xs text-red-500 hover:underline">ลบ</button>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <button onclick="deleteDsdSchedule(${item.id})" class="text-xs text-rose-500 hover:text-rose-700 hover:underline font-medium">
+                <i class="fa-solid fa-trash-can mr-1"></i>ลบ
+              </button>
             </td>
           </tr>
         `;
       }).join("");
     }
 
-    function renderCalendar() {
+    function renderDsdCalendar() {
       const year = 2027;
-      document.getElementById("calendarTitle").textContent = `${THAI_MONTHS[currentCalMonth]} พ.ศ. ${year + 543}`;
-      const firstDay = new Date(year, currentCalMonth, 1).getDay();
-      const daysInMonth = new Date(year, currentCalMonth + 1, 0).getDate();
-      const grid = document.getElementById("calendarGrid");
+      document.getElementById("dsdCalendarTitle").textContent = `${THAI_MONTHS_FULL[dsdCurrentCalMonth]} พ.ศ. ${year + 543}`;
+      const jumpSelect = document.getElementById("dsdCalendarMonthJump");
+      if (jumpSelect) jumpSelect.value = String(dsdCurrentCalMonth);
+
+      const firstDay = new Date(year, dsdCurrentCalMonth, 1).getDay();
+      const daysInMonth = new Date(year, dsdCurrentCalMonth + 1, 0).getDate();
+      const grid = document.getElementById("dsdCalendarGrid");
 
       let html = "";
       for (let i = 0; i < firstDay; i++) {
-        html += `<div class="min-h-[105px] bg-slate-50/70 p-2"></div>`;
+        html += `<div class="min-h-[110px] bg-slate-50/70 p-2"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
-        const iso = `${year}-${String(currentCalMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const iso = `${year}-${String(dsdCurrentCalMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         const isHoliday = COMPANY_HOLIDAYS_2027.has(iso);
-        const dayTrainings = schedules.filter(s => s.trainDate === iso);
-        const dayDeadlines = schedules.filter(s => s.submitDate === iso);
+        const dayTrainings = dsdSchedules.filter(s => s.trainDate === iso);
+        const dayDeadlines = dsdSchedules.filter(s => s.submitDate === iso);
 
         html += `
-          <div class="min-h-[105px] p-2 ${isHoliday ? 'bg-red-50/70' : 'bg-white'} flex flex-col gap-1">
+          <div class="min-h-[110px] p-2 ${isHoliday ? 'bg-rose-50/75' : 'bg-white'} flex flex-col gap-1 hover:bg-forth-50/20 transition">
             <div class="flex justify-between items-center">
-              <span class="text-xs font-bold ${isHoliday ? 'text-red-600' : 'text-slate-700'}">${day}</span>
-              ${isHoliday ? '<span class="text-[10px] bg-red-500 text-white px-1.5 rounded">วันหยุด</span>' : ''}
+              <span class="text-xs font-heading font-bold ${isHoliday ? 'text-rose-600' : 'text-slate-700'}">${day}</span>
+              ${isHoliday ? '<span class="text-[10px] bg-rose-500 text-white px-1.5 py-0.2 rounded-full font-medium">วันหยุด</span>' : ''}
             </div>
-            ${dayTrainings.map(t => `<div class="text-[11px] px-1.5 py-0.5 rounded border truncate ${getBadgeClasses(t.color)}" title="วันอบรม: ${t.courseName}">อบรม: ${t.courseName}</div>`).join("")}
-            ${dayDeadlines.map(d => `<div class="text-[11px] px-1.5 py-0.5 rounded bg-blue-600 text-white truncate" title="ครบกำหนดยื่น: ${d.courseName}">📌 ยื่น: ${d.courseName}</div>`).join("")}
+            ${dayTrainings.map(t => `<div class="text-[10px] px-1.5 py-0.5 rounded-md border truncate font-medium ${getDsdBadgeClasses(t.color)}" title="วันฝึกอบรม: ${t.courseName}">อบรม: ${t.courseName}</div>`).join("")}
+            ${dayDeadlines.map(d => `<div class="text-[10px] px-1.5 py-0.5 rounded-md bg-forth-700 text-white truncate font-medium" title="ครบกำหนดยื่น: ${d.courseName}"><i class="fa-solid fa-thumbtack mr-1 text-forth-cyan"></i>ยื่น: ${d.courseName}</div>`).join("")}
           </div>
         `;
       }
       grid.innerHTML = html;
     }
 
-    function renderAll() {
-      renderSummary();
-      renderTable();
-      renderCalendar();
+    function renderDsdMatrixOverview() {
+      const container = document.getElementById("dsdMatrixView");
+      const year = 2027;
+      let cardsHTML = "";
+
+      THAI_MONTHS_FULL.forEach((monthName, mIdx) => {
+        const monthNumStr = String(mIdx + 1).padStart(2, "0");
+        const monthTrainings = dsdSchedules
+          .filter(s => s.trainDate.startsWith(`${year}-${monthNumStr}`))
+          .sort((a, b) => a.trainDate.localeCompare(b.trainDate));
+
+        const holidayCount = Array.from(COMPANY_HOLIDAYS_2027).filter(h => h.startsWith(`${year}-${monthNumStr}`)).length;
+
+        cardsHTML += `
+          <div class="bg-white/95 rounded-3xl border border-white shadow-bento overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-forth-800 to-forth-700 text-white px-4 py-3 flex items-center justify-between">
+              <span class="font-heading font-bold text-sm">${monthName} 2570</span>
+              <span class="text-[10px] bg-white/15 px-2.5 py-0.5 rounded-full">วันหยุด ${holidayCount} วัน</span>
+            </div>
+            <div class="p-3.5 flex-1">
+              ${monthTrainings.length === 0
+                ? `<div class="text-center py-6 text-xs text-slate-400 italic">ยังไม่มีกำหนดการฝึกอบรมในเดือนนี้</div>`
+                : `<table class="w-full text-left text-[11px]">
+                    <thead>
+                      <tr class="text-slate-400 border-b border-slate-100">
+                        <th class="pb-1.5 font-semibold">วันที่ฝึก</th>
+                        <th class="pb-1.5 font-semibold text-forth-700">กำหนดยื่น</th>
+                        <th class="pb-1.5 font-semibold">หลักสูตร</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${monthTrainings.map(t => `
+                        <tr>
+                          <td class="py-1.5 font-semibold text-slate-800 whitespace-nowrap pr-2">${formatThaiShortDate(t.trainDate)}</td>
+                          <td class="py-1.5 font-bold text-forth-600 whitespace-nowrap pr-2">${formatThaiShortDate(t.submitDate)}</td>
+                          <td class="py-1.5 truncate max-w-[160px]" title="${t.courseName}">
+                            <span class="inline-block w-2 h-2 rounded-full mr-1 ${t.color === 'emerald' ? 'bg-emerald-500' : t.color === 'orange' ? 'bg-orange-500' : t.color === 'purple' ? 'bg-purple-500' : 'bg-sky-500'}"></span>
+                            ${t.courseName}
+                          </td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>`
+              }
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = cardsHTML;
     }
 
-    function switchView(view) {
-      document.getElementById("tableView").classList.toggle("hidden", view !== "table");
-      document.getElementById("calendarView").classList.toggle("hidden", view !== "calendar");
-      document.getElementById("btnTableView").className = view === "table"
-        ? "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-sky-900 shadow-sm"
-        : "px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900";
-      document.getElementById("btnCalendarView").className = view === "calendar"
-        ? "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-sky-900 shadow-sm"
-        : "px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900";
+    function renderDsdAll() {
+      renderDsdSummary();
+      renderDsdTable();
+      renderDsdCalendar();
+      renderDsdMatrixOverview();
     }
 
-    function changeCalendarMonth(delta) {
-      currentCalMonth = (currentCalMonth + delta + 12) % 12;
-      renderCalendar();
+    function switchDsdSubView(view) {
+      document.getElementById("dsdTableView").classList.toggle("hidden", view !== "table");
+      document.getElementById("dsdCalendarView").classList.toggle("hidden", view !== "calendar");
+      document.getElementById("dsdMatrixView").classList.toggle("hidden", view !== "matrix");
+
+      const activeCls = "px-3.5 py-1.5 rounded-full text-xs font-heading font-semibold bg-forth-800 text-white shadow-sm transition";
+      const inactiveCls = "px-3.5 py-1.5 rounded-full text-xs font-heading font-medium text-slate-600 hover:text-forth-900 transition";
+
+      document.getElementById("btnDsdTable").className = view === "table" ? activeCls : inactiveCls;
+      document.getElementById("btnDsdCalendar").className = view === "calendar" ? activeCls : inactiveCls;
+      document.getElementById("btnDsdMatrix").className = view === "matrix" ? activeCls : inactiveCls;
     }
 
-    function toggleStatus(id) {
-      const item = schedules.find(s => s.id === id);
-      if (item) item.status = item.status === "SUBMITTED" ? "PENDING" : "SUBMITTED";
-      renderAll();
+    function changeDsdCalendarMonth(delta) {
+      dsdCurrentCalMonth = (dsdCurrentCalMonth + delta + 12) % 12;
+      renderDsdCalendar();
     }
 
-    function deleteSchedule(id) {
-      schedules = schedules.filter(s => s.id !== id);
-      renderAll();
+    function jumpDsdCalendarMonth(val) {
+      dsdCurrentCalMonth = parseInt(val, 10) || 0;
+      renderDsdCalendar();
     }
 
-    function openModal() {
-      document.getElementById("addModal").classList.remove("hidden");
-      document.getElementById("addModal").classList.add("flex");
-      previewSubmissionDate();
+    function toggleDsdStatus(id) {
+      const item = dsdSchedules.find(s => s.id === id);
+      if (item) {
+        item.status = item.status === "SUBMITTED" ? "PENDING" : "SUBMITTED";
+        persistDsdSchedules();
+        renderDsdAll();
+        showToast(item.status === "SUBMITTED" ? "อัปเดตสถานะ: ยื่นเอกสารแล้ว" : "อัปเดตสถานะ: รอยื่นเอกสาร");
+      }
     }
 
-    function closeModal() {
-      document.getElementById("addModal").classList.add("hidden");
-      document.getElementById("addModal").classList.remove("flex");
+    function deleteDsdSchedule(id) {
+      dsdSchedules = dsdSchedules.filter(s => s.id !== id);
+      persistDsdSchedules();
+      renderDsdAll();
+      showToast("ลบรายการออกจากแผนเรียบร้อยแล้ว", "warning");
     }
 
-    function previewSubmissionDate() {
-      const trainDate = document.getElementById("newTrainDate").value;
+    function openDsdModal() {
+      dsdPendingBatchDates = [];
+      renderBatchDateChips();
+      document.getElementById("dsdAddModal").classList.remove("hidden");
+      document.getElementById("dsdAddModal").classList.add("flex");
+      previewDsdDate();
+    }
+
+    function closeDsdModal() {
+      document.getElementById("dsdAddModal").classList.add("hidden");
+      document.getElementById("dsdAddModal").classList.remove("flex");
+    }
+
+    function addDateToBatch() {
+      const dt = document.getElementById("dsdNewTrainDate").value;
+      if (!dt) return;
+      if (!dsdPendingBatchDates.includes(dt)) {
+        dsdPendingBatchDates.push(dt);
+        dsdPendingBatchDates.sort();
+      }
+      renderBatchDateChips();
+      previewDsdDate();
+    }
+
+    function removeDateFromBatch(dt) {
+      dsdPendingBatchDates = dsdPendingBatchDates.filter(d => d !== dt);
+      renderBatchDateChips();
+      previewDsdDate();
+    }
+
+    function renderBatchDateChips() {
+      const container = document.getElementById("dsdBatchDatesList");
+      if (dsdPendingBatchDates.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400">ยังไม่ได้เพิ่มรายการวันหลายวัน (ระบบจะบันทึกวันที่ในช่องด้านบน 1 วัน หรือกดปุ่ม "+ เพิ่มวันนี้เข้ารายการ" เพื่อเลือกหลายวัน)</span>`;
+        return;
+      }
+      container.innerHTML = dsdPendingBatchDates.map(dt => `
+        <span class="inline-flex items-center bg-forth-100 text-forth-900 font-semibold px-2.5 py-1 rounded-full text-[11px] border border-forth-200">
+          ${formatThaiShortDate(dt)}
+          <button type="button" onclick="removeDateFromBatch('${dt}')" class="ml-1.5 text-forth-600 hover:text-rose-600">&times;</button>
+        </span>
+      `).join("");
+    }
+
+    function previewDsdDate() {
+      const trainDate = document.getElementById("dsdNewTrainDate").value;
       if (!trainDate) return;
-      const submitDate = calcSubmissionDate(trainDate);
+      const submitDate = calcDsdSubmissionDate(trainDate);
       const trainIsHoliday = COMPANY_HOLIDAYS_2027.has(trainDate);
       const submitIsHoliday = COMPANY_HOLIDAYS_2027.has(submitDate);
 
-      let html = `<div>📅 <strong>กำหนดวันยื่นเอกสารอัตโนมัติ:</strong> ${formatThaiDate(submitDate)}</div>`;
+      let html = `<div><i class="fa-solid fa-calendar-check text-forth-600 mr-1.5"></i><strong>กำหนดวันยื่นเอกสารอัตโนมัติ (สำหรับ ${formatThaiShortDate(trainDate)}):</strong> <span class="text-forth-700 font-bold">${formatThaiShortDate(submitDate)}</span></div>`;
       if (trainIsHoliday) {
-        html += `<div class="text-red-600 text-xs font-semibold">⚠️ แจ้งเตือน: วันที่ฝึกอบรมตรงกับวันหยุดประจำปี/วันหยุดบริษัท</div>`;
+        html += `<div class="text-rose-600 text-[11px] font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> แจ้งเตือน: วันที่ฝึกอบรมตรงกับวันหยุดประจำปี/วันหยุดบริษัท</div>`;
       }
       if (submitIsHoliday) {
-        html += `<div class="text-amber-700 text-xs font-semibold">⚠️ ข้อควรระวัง: วันครบกำหนดยื่นตรงกับวันหยุดบริษัท ควรยื่นล่วงหน้าก่อนวันหยุด</div>`;
+        html += `<div class="text-amber-700 text-[11px] font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> ข้อควรระวัง: วันครบกำหนดยื่นตรงกับวันหยุดบริษัท ควรยื่นล่วงหน้าก่อนวันหยุด</div>`;
       }
-      document.getElementById("datePreviewBox").innerHTML = html;
+      if (dsdPendingBatchDates.length > 0) {
+        html += `<div class="text-emerald-700 text-[11px] font-semibold pt-1 border-t border-forth-200/60 mt-1"><i class="fa-solid fa-layer-group mr-1"></i> เตรียมบันทึกทั้งหมด ${dsdPendingBatchDates.length} วันอบรมพร้อมกัน</div>`;
+      }
+      document.getElementById("dsdDatePreviewBox").innerHTML = html;
     }
 
-    function saveNewSchedule() {
-      const courseName = document.getElementById("newCourseName").value.trim();
-      const trainDate = document.getElementById("newTrainDate").value;
-      const type = document.getElementById("newType").value;
-      const color = document.getElementById("newColor").value;
+    function saveNewDsdSchedules() {
+      const courseName = document.getElementById("dsdNewCourseName").value.trim();
+      const singleTrainDate = document.getElementById("dsdNewTrainDate").value;
+      const type = document.getElementById("dsdNewType").value;
+      const color = document.getElementById("dsdNewColor").value;
 
-      if (!courseName || !trainDate) {
-        alert("กรุณากรอกชื่อหลักสูตรและเลือกวันที่ฝึกอบรม");
+      const datesToSave = dsdPendingBatchDates.length > 0 ? dsdPendingBatchDates : (singleTrainDate ? [singleTrainDate] : []);
+
+      if (!courseName || datesToSave.length === 0) {
+        showToast("กรุณากรอกชื่อหลักสูตรและเลือกวันที่ฝึกอบรม", "error");
         return;
       }
 
-      schedules.push({
-        id: Date.now(),
-        type,
-        courseName,
-        trainDate,
-        submitDate: calcSubmissionDate(trainDate),
-        color,
-        status: "PENDING"
+      datesToSave.forEach((dt, index) => {
+        dsdSchedules.push({
+          id: Date.now() + index,
+          type,
+          courseName,
+          trainDate: dt,
+          submitDate: calcDsdSubmissionDate(dt),
+          color,
+          status: "PENDING"
+        });
       });
 
-      document.getElementById("newCourseName").value = "";
-      closeModal();
-      renderAll();
+      persistDsdSchedules();
+      document.getElementById("dsdNewCourseName").value = "";
+      dsdPendingBatchDates = [];
+      closeDsdModal();
+      renderDsdAll();
+      showToast(`เพิ่มรอบฝึกอบรม "${courseName}" จำนวน ${datesToSave.length} วันเรียบร้อยแล้ว`);
     }
 
-    init();
+    // =========================================================================
+    // 3. UNIFIED CSV EXPORT (ส่งออกข้อมูลตามแท็บที่เปิดใช้งานอยู่)
+    // =========================================================================
+    function exportCurrentCSV() {
+      if (currentTab === 'dsd-plan') {
+        const rows = getFilteredDsdSchedules();
+        if (!rows || rows.length === 0) {
+          showToast("ไม่มีข้อมูลในแผนยื่นสำหรับส่งออก", "warning");
+          return;
+        }
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+        csvContent += "Training_Date,Due_Submission_Date,Course_Name,Submission_Type,Status,Company_Holiday_Conflict\n";
+        rows.forEach(r => {
+          const typeLabel = r.type === "INTERNAL_EXTERNAL" ? "ยื่นฝึกภายใน-ภายนอก" : "ยื่นฝึกเตรียม/จบฝึกงาน";
+          const statusLabel = r.status === "SUBMITTED" ? "ยื่นเอกสารแล้ว" : "รอยื่นเอกสาร";
+          const holidayNote = COMPANY_HOLIDAYS_2027.has(r.trainDate) ? "ตรงวันหยุดบริษัท" : "วันทำงานปกติ";
+          csvContent += `"${formatThaiShortDate(r.trainDate)}","${formatThaiShortDate(r.submitDate)}","${r.courseName}","${typeLabel}","${statusLabel}","${holidayNote}"\n`;
+        });
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "ForthEMS_DSD_Annual_Plan_2570.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("ดาวน์โหลดไฟล์ CSV แผนยื่นหลักสูตรปี 2570 สำเร็จ");
+        return;
+      }
+
+      if (!filteredData || filteredData.length === 0) {
+        showToast("ไม่มีข้อมูลสำหรับส่งออก", "warning");
+        return;
+      }
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+      csvContent += "Employee_ID,First_Name,Last_Name,Department,Position,Course,Training_Date,Status,Certified\n";
+      filteredData.forEach(l => {
+        const empId = String(l.Employee_ID || '').trim();
+        const emp = empMap[empId] || {};
+        const course = courseMap[String(l.Course_ID || '').trim()] || {};
+        const certStatus = isLogApproved(l) ? 'Approved' : 'Pending';
+        csvContent += `"${empId}","${emp.First_Name || ''}","${emp.Last_Name || ''}","${emp.Department || ''}","${emp.Position || ''}","${course.Course_Name || l.Course_ID || ''}","${formatDate(l.Start_Date)}","${l.Attendance_Status || ''}","${certStatus}"\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `ForthEMS_HRD_Report_${currentTab}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("ดาวน์โหลดรายงาน CSV สำเร็จ");
+    }
+
+    // Keyboard Accessibility: Escape closes open modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAttendeesModal();
+        closeDsdModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDsdModule();
+      loadData();
+      setInterval(() => { loadData(); }, 1800000);
+    });
   </script>
 </body>
 </html>
